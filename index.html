@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ BeadPop 拼豆风格转换器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =============================================
+   BEADPOP — Y2K Pop Art Perler Bead Studio
+   ============================================= */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.7); }
+}
+@keyframes pop-in {
+  0% { transform: scale(.8) translateY(10px); opacity: 0; }
+  60% { transform: scale(1.05) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes toast-in {
+  0% { transform: translateX(-50%) translateY(20px) scale(.9); opacity: 0; }
+  50% { transform: translateX(-50%) translateY(-4px) scale(1.03); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+@keyframes bounce-soft {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  70% { transform: scale(.97); }
+  100% { transform: scale(1); }
+}
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #FFF5F7;
+  --bg2: #FFFFFF;
+  --bg3: #F8F0FF;
+  --pink: #FF6B9D;
+  --pink-light: #FFB3CF;
+  --pink-deep: #E8457A;
+  --blue: #7ED4FC;
+  --blue-light: #C0EAFF;
+  --blue-deep: #4AAEE8;
+  --yellow: #FFD93D;
+  --yellow-light: #FFF0A0;
+  --yellow-deep: #F0C000;
+  --mint: #95E1D3;
+  --mint-light: #C8F4EA;
+  --mint-deep: #5CC8B5;
+  --lavender: #C5A3FF;
+  --lavender-light: #E2D1FF;
+  --peach: #FFB088;
+  --stroke: #2D2D2D;
+  --text: #2D2D2D;
+  --text2: #666;
+  --text3: #999;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-btn: 50px;
+  --shadow: 4px 4px 0 var(--stroke);
+  --shadow-sm: 3px 3px 0 var(--stroke);
+  --shadow-hover: 6px 6px 0 var(--stroke);
+  --transition: all .2s cubic-bezier(.34, 1.56, .64, 1);
+  --transition-fast: all .15s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+body {
+  font-family: 'Fredoka', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(126,212,252,.15) 0%, transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(255,107,157,.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(197,163,255,.08) 0%, transparent 60%);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Background floating decorations */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  animation: float 8s ease-in-out infinite;
+}
+body::before {
+  width: 180px; height: 180px;
+  top: -40px; left: -40px;
+  background: radial-gradient(circle, rgba(126,212,252,.18), transparent 70%);
+}
+body::after {
+  width: 240px; height: 240px;
+  bottom: -60px; right: -60px;
+  background: radial-gradient(circle, rgba(255,217,61,.15), transparent 70%);
+  animation-delay: -4s;
+}
+
+/* ── Toolbar ──────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--bg2);
+  border-bottom: 3px solid var(--stroke);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.toolbar::after {
+  content: '';
+  position: absolute;
+  bottom: -3px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pink), var(--blue), var(--yellow), var(--mint), var(--lavender), var(--pink));
+  background-size: 200% 100%;
+  animation: gradient-shift 6s ease infinite;
+}
+.toolbar h1 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-right: 16px;
+  white-space: nowrap;
+  color: var(--stroke);
+  letter-spacing: -.3px;
+}
+.toolbar h1 .sparkle { animation: sparkle 2s ease-in-out infinite; display: inline-block; }
+.toolbar h1 .title-pink { color: var(--pink); }
+.toolbar h1 .title-blue { color: var(--blue-deep); }
+.toolbar .spacer { flex: 1; }
+
+/* ── Buttons ──────────────────────── */
+.btn {
+  padding: 7px 16px;
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius-btn);
+  background: var(--blue-light);
+  color: var(--stroke);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  position: relative;
+  letter-spacing: .2px;
+}
+.btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: var(--shadow-hover);
+  background: var(--blue);
+}
+.btn:active {
+  transform: translateY(1px) scale(.98);
+  box-shadow: 2px 2px 0 var(--stroke);
+}
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.btn.active {
+  background: var(--pink);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Button color variants */
+#btnConvert {
+  background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+  color: #fff;
+  font-size: 14px;
+  padding: 10px 20px;
+  letter-spacing: .5px;
+}
+#btnConvert:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--pink-deep), var(--pink));
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 6px 6px 0 var(--stroke);
+}
+#btnExportPNG { background: var(--mint-light); }
+#btnExportPNG:hover { background: var(--mint); }
+#btnExportJSON { background: var(--yellow-light); }
+#btnExportJSON:hover { background: var(--yellow); }
+#btnImportJSON { background: var(--lavender-light); }
+#btnImportJSON:hover { background: var(--lavender); }
+#btnPrint { background: var(--peach); color: #fff; }
+#btnPrint:hover { background: #FF9070; }
+#btnStepGuide { background: var(--yellow-light); }
+#btnStepGuide:hover { background: var(--yellow); }
+#btnStepGuide.active { background: var(--yellow); color: var(--stroke); }
+#btnToggleEdit { background: var(--mint-light); }
+#btnToggleEdit:hover { background: var(--mint); }
+#btnToggleEdit.active { background: var(--mint-deep); color: #fff; }
+#btnUndo, #btnRedo { background: var(--bg); }
+#btnUndo:hover, #btnRedo:hover { background: var(--pink-light); }
+#stepPrev, #stepNext { background: var(--blue-light); }
+#stepPrev:hover, #stepNext:hover { background: var(--blue); }
+#stepExit { background: var(--pink-light); }
+#stepExit:hover { background: var(--pink); color: #fff; }
+
+.btn-icon {
+  width: 34px; height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.btn-group { display: flex; gap: 4px; }
+
+/* ── Main Layout ──────────────────── */
+.main { display: flex; flex: 1; overflow: hidden; position: relative; z-index: 1; }
+
+/* ── Left Sidebar ─────────────────── */
+.sidebar-left {
+  width: 250px;
+  background: var(--bg2);
+  border-right: 3px solid var(--stroke);
+  padding: 16px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--pink-deep);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-title .info-tip {
+  position: relative;
+  cursor: help;
+  color: var(--text3);
+  transition: color .15s;
+  flex-shrink: 0;
+}
+.section-title .info-tip:hover { color: var(--pink); }
+.section-title .info-tip::after {
+  content: attr(data-tip);
+  position: fixed;
+  top: var(--tip-top, 0px);
+  left: var(--tip-left, 0px);
+  transform: scale(.9);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+  max-width: 200px;
+  white-space: normal;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--stroke);
+  box-shadow: 3px 3px 0 var(--stroke);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+  z-index: 60;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.section-title .info-tip:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.section-title::before {
+  content: '';
+  width: 8px; height: 8px;
+  background: var(--yellow);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: sparkle 3s ease-in-out infinite;
+}
+
+/* ── Upload Zone ──────────────────── */
+.upload-zone {
+  border: 3px dashed var(--stroke);
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  background: linear-gradient(135deg, rgba(255,179,207,.1), rgba(126,212,252,.1));
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,107,157,.08), rgba(126,212,252,.08));
+  opacity: 0;
+  transition: opacity .3s;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--pink);
+  transform: scale(1.02);
+  box-shadow: var(--shadow-sm);
+}
+.upload-zone:hover::before, .upload-zone.dragover::before { opacity: 1; }
+.upload-zone:active { transform: scale(.98); }
+.upload-zone .icon {
+  font-size: 40px;
+  margin-bottom: 8px;
+  display: block;
+  animation: float 4s ease-in-out infinite;
+}
+.upload-zone p { font-size: 13px; color: var(--text2); font-weight: 500; position: relative; }
+
+/* ── Preview Box ──────────────────── */
+.preview-box {
+  background: var(--bg);
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 10px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.preview-box img { max-width: 100%; max-height: 150px; object-fit: contain; border-radius: var(--radius-sm); }
+
+/* ── Form Controls ────────────────── */
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; color: var(--text2); font-weight: 600; }
+.form-group select, .form-group input[type="number"] {
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: var(--transition-fast);
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 8l3-3.5' stroke='%232D2D2D' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.form-group select:focus, .form-group input[type="number"]:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(255,107,157,.2);
+  transform: scale(1.02);
+}
+.form-row { display: flex; gap: 8px; align-items: center; }
+.form-row select { flex: 1; }
+
+/* ── Color Filter Chips ───────────── */
+.color-filter { display: flex; flex-wrap: wrap; gap: 5px; }
+.color-filter .chip {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--stroke);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  background: var(--bg);
+  box-shadow: 2px 2px 0 var(--stroke);
+  font-family: inherit;
+}
+.color-filter .chip:hover {
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 3px 3px 0 var(--stroke);
+}
+.color-filter .chip:active { transform: scale(.95); box-shadow: 1px 1px 0 var(--stroke); }
+.color-filter .chip.active {
+  background: var(--pink);
+  color: #fff;
+  border-color: var(--stroke);
+}
+
+/* ── Canvas Area ──────────────────── */
+.canvas-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #F0EAFF;
+  background-image:
+    radial-gradient(circle, rgba(197,163,255,.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+#mainCanvas { position: absolute; top: 0; left: 0; cursor: grab; }
+.canvas-area.panning #mainCanvas { cursor: grabbing; }
+.canvas-area.editing #mainCanvas { cursor: crosshair; }
+
+.zoom-info {
+  position: absolute;
+  bottom: 14px; left: 14px;
+  background: var(--bg2);
+  border: 3px solid var(--stroke);
+  padding: 5px 14px;
+  border-radius: var(--radius-btn);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+}
+.grid-info {
+  position: absolute;
+  bottom: 14px; right: 14px;
+  background: var(--bg2);
+  border: 3px solid var(--stroke);
+  padding: 5px 14px;
+  border-radius: var(--radius-btn);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+}
+.empty-hint {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+  color: var(--text3);
+  pointer-events: none;
+}
+.empty-hint .icon {
+  font-size: 72px;
+  margin-bottom: 16px;
+  animation: float 5s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.08));
+}
+.empty-hint p {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.empty-hint .hint-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text3);
+  margin-top: 6px;
+}
+
+/* ── Right Sidebar ────────────────── */
+.sidebar-right {
+  width: 260px;
+  background: var(--bg2);
+  border-left: 3px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.legend-header {
+  padding: 14px 16px;
+  border-bottom: 3px solid var(--stroke);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(255,179,207,.12), rgba(126,212,252,.12));
+}
+.legend-header span:first-child {
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-header span:first-child::before {
+  content: '';
+  width: 8px; height: 8px;
+  background: var(--pink);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-header .count { font-size: 12px; color: var(--text2); font-weight: 600; }
+
+.legend-search {
+  padding: 10px 16px;
+  border-bottom: 2px solid rgba(45,45,45,.1);
+}
+.legend-search input {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius-btn);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: var(--transition-fast);
+}
+.legend-search input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(126,212,252,.2);
+}
+.legend-search input::placeholder { color: var(--text3); font-weight: 400; }
+
+.legend-list { flex: 1; overflow-y: auto; padding: 10px; }
+.legend-family { margin-bottom: 14px; }
+.legend-family-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--lavender);
+  padding: 4px 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  border: 2px solid transparent;
+}
+.legend-item:hover {
+  background: rgba(255,107,157,.06);
+  transform: translateX(3px);
+  border-color: rgba(45,45,45,.08);
+}
+.legend-item.selected {
+  background: rgba(255,107,157,.12);
+  border-color: var(--pink);
+  box-shadow: var(--shadow-sm);
+}
+.legend-swatch {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--stroke);
+  flex-shrink: 0;
+  transition: var(--transition-fast);
+  box-shadow: 2px 2px 0 rgba(45,45,45,.15);
+}
+.legend-item:hover .legend-swatch { transform: scale(1.15) rotate(10deg); }
+.legend-item-info { flex: 1; min-width: 0; }
+.legend-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend-item-code { font-size: 11px; color: var(--text3); font-weight: 500; }
+.legend-item-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pink-deep);
+  min-width: 32px;
+  text-align: right;
+  background: rgba(255,107,157,.08);
+  padding: 2px 8px;
+  border-radius: var(--radius-btn);
+}
+
+/* ── Step Guide Bar ───────────────── */
+.step-bar {
+  background: var(--bg2);
+  border-top: 3px solid var(--stroke);
+  padding: 12px 16px;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  display: none;
+  position: relative;
+}
+.step-bar::before {
+  content: '';
+  position: absolute;
+  top: -3px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mint), var(--blue), var(--lavender));
+  background-size: 200% 100%;
+  animation: gradient-shift 4s ease infinite;
+}
+.step-bar.visible { display: flex; }
+.step-mode-btns { display: flex; gap: 6px; }
+.step-progress { flex: 1; display: flex; align-items: center; gap: 10px; }
+.step-progress .bar {
+  flex: 1;
+  height: 10px;
+  background: var(--bg);
+  border: 2px solid var(--stroke);
+  border-radius: var(--radius-btn);
+  overflow: hidden;
+}
+.step-progress .bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--blue));
+  border-radius: var(--radius-btn);
+  transition: width .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+.step-progress .label { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.step-nav { display: flex; gap: 6px; }
+.step-highlight-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  min-width: 100px;
+  text-align: center;
+  background: var(--bg);
+  padding: 4px 12px;
+  border-radius: var(--radius-btn);
+  border: 2px solid rgba(45,45,45,.1);
+}
+
+/* ── Color Picker Popup ───────────── */
+.color-picker-popup {
+  position: absolute;
+  background: var(--bg2);
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 14px;
+  z-index: 100;
+  box-shadow: 6px 6px 0 var(--stroke), 0 12px 40px rgba(0,0,0,.12);
+  display: none;
+  width: 290px;
+  max-height: 380px;
+  overflow-y: auto;
+  animation: pop-in .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.color-picker-popup.visible { display: block; }
+.color-picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.color-picker-grid .swatch {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: var(--transition-fast);
+  box-shadow: 2px 2px 0 rgba(45,45,45,.1);
+}
+.color-picker-grid .swatch:hover {
+  transform: scale(1.2) rotate(-5deg);
+  border-color: var(--stroke);
+  box-shadow: 3px 3px 0 var(--stroke);
+  z-index: 1;
+}
+.color-picker-grid .swatch.active {
+  border-color: var(--stroke);
+  box-shadow: 0 0 0 2px var(--pink), var(--shadow-sm);
+  transform: scale(1.1);
+}
+
+/* ── Export Modal ────────────────────────── */
+.export-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.export-modal.visible { display: flex; }
+.export-modal-inner {
+  background: var(--bg2);
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 300px;
+  box-shadow: 6px 6px 0 var(--stroke);
+  animation: pop-in .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.export-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pink-deep);
+  margin-bottom: 16px;
+}
+.export-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.export-row select, .export-row input[type="checkbox"] {
+  font-family: inherit;
+  font-size: 13px;
+  border: 2px solid var(--stroke);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.export-row input[type="checkbox"] {
+  width: 18px; height: 18px;
+  accent-color: var(--pink);
+}
+.export-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* ── Edit Toolbar ────────────────────────── */
+.edit-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg2);
+  border: 3px solid var(--stroke);
+  border-radius: var(--radius-btn);
+  padding: 6px 10px;
+  box-shadow: 4px 4px 0 var(--stroke);
+  z-index: 50;
+  animation: pop-in .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.edit-toolbar.visible { display: flex; }
+.edit-toolbar .etool {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  font-size: 16px;
+  transition: var(--transition-fast);
+  color: var(--text);
+  position: relative;
+}
+.edit-toolbar .etool:hover {
+  background: var(--pink-light);
+  transform: scale(1.1);
+}
+.edit-toolbar .etool::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) scale(.9);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 2px solid var(--stroke);
+  box-shadow: 2px 2px 0 var(--stroke);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+  z-index: 60;
+}
+.edit-toolbar .etool:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+.edit-toolbar .etool.active {
+  background: var(--pink);
+  border-color: var(--stroke);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--stroke);
+}
+.edit-toolbar .etool.active svg {
+  animation: etool-pulse 1.5s ease-in-out infinite;
+}
+@keyframes etool-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .7; }
+}
+.edit-toolbar .etool-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--stroke);
+  margin: 0 4px;
+}
+.edit-toolbar .etool-color {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--stroke);
+  box-shadow: 2px 2px 0 var(--stroke);
+  cursor: pointer;
+  margin-left: 4px;
+  position: relative;
+}
+.edit-toolbar .etool-color::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) scale(.9);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 2px solid var(--stroke);
+  box-shadow: 2px 2px 0 var(--stroke);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+  z-index: 60;
+}
+.edit-toolbar .etool-color:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* ── Toast ────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  border: 3px solid var(--stroke);
+  box-shadow: var(--shadow);
+  transition: none;
+}
+.toast.visible {
+  animation: toast-in .4s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+/* ── Scrollbar ────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--pink-light);
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--pink); }
+
+/* ── Print ────────────────────────── */
+@media print {
+  body { background: #fff !important; color: #000; }
+  body::before, body::after { display: none; }
+  .toolbar, .sidebar-left, .step-bar, .zoom-info, .grid-info { display: none !important; }
+  .sidebar-right { border-left: 1px solid #ccc; background: #fff; }
+  .canvas-area { background: #fff !important; }
+  .legend-item-name, .legend-item-code, .legend-family-name { color: #333; }
+}
+
+/* ── Selection ────────────────────── */
+::selection { background: var(--pink-light); color: var(--stroke); }
+</style>
+</head>
+<body>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <h1><svg class="sparkle" width="16" height="16" viewBox="0 0 24 24" fill="var(--yellow)" style="display:inline-block;vertical-align:middle"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41Z"/></svg> 拼豆<span class="title-pink">风格</span><span class="title-blue">转换器</span> <svg class="sparkle" width="16" height="16" viewBox="0 0 24 24" fill="var(--yellow)" style="display:inline-block;vertical-align:middle"><path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41Z"/></svg></h1>
+  <div class="btn-group">
+    <button class="btn btn-icon" id="btnUndo" title="撤销" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H12"/><path d="M3 10l5-5M3 10l5 5"/></svg></button>
+    <button class="btn btn-icon" id="btnRedo" title="重做" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10H11a5 5 0 00-5 5v0a5 5 0 005 5h1"/><path d="M21 10l-5-5M21 10l-5 5"/></svg></button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnStepGuide">引导模式</button>
+  <button class="btn" id="btnToggleEdit">编辑模式</button>
+  <button class="btn" id="btnExportPNG">导出 PNG</button>
+  <button class="btn" id="btnExportJSON">保存项目</button>
+  <button class="btn" id="btnImportJSON">加载项目</button>
+  <button class="btn" id="btnPrint">打印</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <!-- Left sidebar -->
+  <div class="sidebar-left">
+    <div>
+      <div class="section-title">上传图片</div>
+      <div class="upload-zone" id="uploadZone">
+        <div class="icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="42" height="30" rx="4"/><circle cx="24" cy="25" r="8"/><circle cx="24" cy="25" r="4"/><path d="M16 10l2-5h12l2 5"/></svg></div>
+        <p>拖拽图片到这里<br>或点击选择文件</p>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+    </div>
+    <div class="preview-box" id="previewBox" style="display:none">
+      <img id="previewImg" alt="预览">
+    </div>
+    <div>
+      <div class="section-title">分辨率</div>
+      <div class="form-group">
+        <select id="boardSize">
+          <option value="auto" selected>自动</option>
+          <option value="low">低（长边 ~29）</option>
+          <option value="medium">中（长边 ~58）</option>
+          <option value="high">高（长边 ~87）</option>
+          <option value="ultra">超高（长边 ~116）</option>
+          <option value="hd">高清（长边 ~145）</option>
+          <option value="fhd">超高清（长边 ~174）</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="form-row" id="customSizeRow" style="display:none;margin-top:8px">
+        <input type="number" id="customW" min="5" max="200" value="58" style="width:60px">
+        <span style="color:var(--text2)">×</span>
+        <input type="number" id="customH" min="5" max="200" value="58" style="width:60px">
+      </div>
+    </div>
+    <div>
+      <div class="section-title">珠子形状</div>
+      <div class="form-group">
+        <select id="beadShape">
+          <option value="square" selected>方形像素</option>
+          <option value="circle">圆形珠子</option>
+          <option value="rounded">圆角方块</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">背景</div>
+      <div class="form-group">
+        <select id="bgColor">
+          <option value="#ffffff" selected>白色（默认）</option>
+          <option value="#2a2a2a">深灰</option>
+          <option value="#ffffff">白色</option>
+          <option value="#f5f0e0">米白</option>
+          <option value="#000000">黑色</option>
+          <option value="transparent">透明</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">显示编号</div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text2);font-weight:500;padding:4px 0">
+        <input type="checkbox" id="showNumbers" style="width:18px;height:18px;accent-color:var(--pink);cursor:pointer">
+        在珠子上显示色号
+      </label>
+    </div>
+    <div>
+      <div class="section-title">色彩平滑</div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text2);font-weight:500;padding:4px 0">
+        <input type="checkbox" id="enableDither" style="width:18px;height:18px;accent-color:var(--pink);cursor:pointer">
+        启用抖动（色彩过渡更自然）
+      </label>
+    </div>
+    <div>
+      <div class="section-title">色板筛选 <span class="info-tip" data-tip="取消勾选不需要的色系，生成图案时将跳过这些颜色。例如：手头没有荧光色珠子，可关掉荧光色系"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span></div>
+      <div class="color-filter" id="colorFilter"></div>
+    </div>
+    <button class="btn" id="btnConvert" style="width:100%;margin-top:8px" disabled>生成拼豆图案</button>
+  </div>
+
+  <!-- Canvas area -->
+  <div class="canvas-area" id="canvasArea">
+    <canvas id="mainCanvas"></canvas>
+    <div class="edit-toolbar" id="editToolbar">
+      <button class="etool active" data-tool="pencil" data-tip="画笔 B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
+      <button class="etool" data-tool="eraser" data-tip="橡皮擦 X"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16a1 1 0 010-1.4l9.6-9.6a1 1 0 011.4 0l7 7a1 1 0 010 1.4L15 20"/><path d="M6 11l7 7"/></svg></button>
+      <button class="etool" data-tool="fill" data-tip="填充 G"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M13 6l-1.5-1.5a2.12 2.12 0 00-3 0L7 6l4 4 1.5-1.5a2.12 2.12 0 000-3z"/><path d="M19 11c1 1 2 3.5 2 5a3 3 0 01-6 0c0-1.5 1-4 2-5l1-1 1 1z"/></svg></button>
+      <button class="etool" data-tool="eyedropper" data-tip="吸管 I"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><circle cx="18" cy="6" r="3"/><path d="M18 3v6M15 6h6"/></svg></button>
+      <div class="etool-divider"></div>
+      <button class="etool" data-tool="line" data-tip="直线 L"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="19" x2="19" y2="5"/></svg></button>
+      <button class="etool" data-tool="rect" data-tip="矩形 R"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/></svg></button>
+      <div class="etool-divider"></div>
+      <div class="etool-color" id="editColorDisplay" data-tip="当前颜色"></div>
+    </div>
+    <div class="empty-hint" id="emptyHint">
+      <div class="icon"><svg width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="20" cy="20" r="6" fill="var(--pink-light)" opacity=".7"/><circle cx="40" cy="20" r="6" fill="var(--blue-light)" opacity=".7"/><circle cx="60" cy="20" r="6" fill="var(--mint-light)" opacity=".7"/><circle cx="20" cy="40" r="6" fill="var(--yellow-light)" opacity=".7"/><circle cx="40" cy="40" r="6" fill="var(--lavender-light)" opacity=".7"/><circle cx="60" cy="40" r="6" fill="var(--peach)" opacity=".7"/><circle cx="20" cy="60" r="6" fill="var(--mint)" opacity=".7"/><circle cx="40" cy="60" r="6" fill="var(--pink)" opacity=".7"/><circle cx="60" cy="60" r="6" fill="var(--blue)" opacity=".7"/></svg></div>
+      <p>上传图片并点击「生成拼豆图案」</p>
+      <div class="hint-sub">拖拽或点击左侧上传区域开始</div>
+    </div>
+    <div class="zoom-info" id="zoomInfo" style="display:none">100%</div>
+    <div class="grid-info" id="gridInfo" style="display:none"></div>
+    <!-- Color picker popup -->
+    <div class="color-picker-popup" id="colorPicker"></div>
+    <!-- Export modal -->
+    <div class="export-modal" id="exportModal">
+      <div class="export-modal-inner">
+        <div class="export-modal-title">导出设置</div>
+        <div class="export-row">
+          <label>珠子形状</label>
+          <select id="exportShape">
+            <option value="auto">跟随当前设置</option>
+            <option value="circle">圆形珠子</option>
+            <option value="square">方形像素</option>
+            <option value="rounded">圆角方块</option>
+          </select>
+        </div>
+        <div class="export-row">
+          <label>显示编号</label>
+          <input type="checkbox" id="exportShowCode" checked>
+        </div>
+        <div class="export-row">
+          <label>格子大小</label>
+          <select id="exportCellSize">
+            <option value="10">小 (10px)</option>
+            <option value="20" selected>中 (20px)</option>
+            <option value="30">大 (30px)</option>
+            <option value="40">超大 (40px)</option>
+          </select>
+        </div>
+        <div class="export-row">
+          <label>背景</label>
+          <select id="exportBg">
+            <option value="dark">深色</option>
+            <option value="white">白色</option>
+            <option value="transparent">透明</option>
+          </select>
+        </div>
+        <div class="export-btns">
+          <button class="btn" id="exportCancel">取消</button>
+          <button class="btn" id="exportConfirm" style="background:var(--pink);color:#fff">导出 PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right sidebar -->
+  <div class="sidebar-right">
+    <div class="legend-header">
+      <span style="font-weight:600">颜色图例</span>
+      <span class="count" id="legendCount"></span>
+    </div>
+    <div class="legend-search">
+      <input type="text" id="legendSearch" placeholder="搜索颜色名称或编号...">
+    </div>
+    <div class="legend-list" id="legendList">
+      <div style="text-align:center;padding:40px 16px;color:var(--text3);font-size:13px">生成图案后<br>此处显示颜色图例</div>
+    </div>
+  </div>
+</div>
+
+<!-- Step guide bar -->
+<div class="step-bar" id="stepBar">
+  <span style="font-size:13px;color:var(--text2)">引导模式:</span>
+  <div class="step-mode-btns">
+    <button class="btn active" data-mode="row">按行</button>
+    <button class="btn" data-mode="color">按颜色</button>
+  </div>
+  <div class="step-progress">
+    <span class="label" id="stepLabel">第 1 / 58 行</span>
+    <div class="bar"><div class="fill" id="stepFill" style="width:0%"></div></div>
+  </div>
+  <div class="step-highlight-info" id="stepHighlightInfo"></div>
+  <div class="step-nav">
+    <button class="btn" id="stepPrev"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-right:4px"><path d="M15 18l-6-6 6-6"/></svg>上一步</button>
+    <button class="btn" id="stepNext">下一步<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-left:4px"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <button class="btn" id="stepExit">退出引导</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden inputs -->
+<input type="file" id="jsonInput" accept=".json" hidden>
+
+<script>
+// ============================================================
+// Artkal S Series Color Palette (2.6mm mini beads)
+// ============================================================
+const ARTKAL_PALETTE = [
+  // 红色系
+  { code: "S01", hex: "#FFFFFF", name: "白色", family: "白黑" },
+  { code: "S02", hex: "#F5F5F5", name: "乳白", family: "白黑" },
+  { code: "S03", hex: "#1A1A1A", name: "黑色", family: "白黑" },
+  { code: "S04", hex: "#2D2D2D", name: "深灰", family: "灰" },
+  { code: "S05", hex: "#6B6B6B", name: "中灰", family: "灰" },
+  { code: "S06", hex: "#A0A0A0", name: "浅灰", family: "灰" },
+  { code: "S07", hex: "#D0D0D0", name: "银灰", family: "灰" },
+  { code: "S10", hex: "#E8192C", name: "大红", family: "红" },
+  { code: "S11", hex: "#C62828", name: "深红", family: "红" },
+  { code: "S12", hex: "#FF5252", name: "亮红", family: "红" },
+  { code: "S13", hex: "#FF8A80", name: "浅红", family: "红" },
+  { code: "S14", hex: "#D32F2F", name: "暗红", family: "红" },
+  { code: "S15", hex: "#B71C1C", name: "酒红", family: "红" },
+  { code: "S16", hex: "#FF1744", name: "艳红", family: "红" },
+  { code: "S17", hex: "#E57373", name: "粉红", family: "红" },
+  { code: "S18", hex: "#FF6F61", name: "珊瑚红", family: "红" },
+  // 橙色系
+  { code: "S20", hex: "#FF6D00", name: "橙色", family: "橙" },
+  { code: "S21", hex: "#FF9100", name: "亮橙", family: "橙" },
+  { code: "S22", hex: "#FFB74D", name: "浅橙", family: "橙" },
+  { code: "S23", hex: "#E65100", name: "深橙", family: "橙" },
+  { code: "S24", hex: "#FF8F00", name: "金橙", family: "橙" },
+  { code: "S25", hex: "#FFAB40", name: "蜜橙", family: "橙" },
+  { code: "S26", hex: "#BF360C", name: "棕橙", family: "橙" },
+  // 黄色系
+  { code: "S30", hex: "#FFD600", name: "黄色", family: "黄" },
+  { code: "S31", hex: "#FFEB3B", name: "亮黄", family: "黄" },
+  { code: "S32", hex: "#FFF176", name: "浅黄", family: "黄" },
+  { code: "S33", hex: "#F9A825", name: "深黄", family: "黄" },
+  { code: "S34", hex: "#FFC107", name: "金黄", family: "黄" },
+  { code: "S35", hex: "#FFD54F", name: "奶黄", family: "黄" },
+  { code: "S36", hex: "#F57F17", name: "暗黄", family: "黄" },
+  { code: "S37", hex: "#FFF9C4", name: "柠檬黄", family: "黄" },
+  // 绿色系
+  { code: "S40", hex: "#4CAF50", name: "绿色", family: "绿" },
+  { code: "S41", hex: "#2E7D32", name: "深绿", family: "绿" },
+  { code: "S42", hex: "#81C784", name: "浅绿", family: "绿" },
+  { code: "S43", hex: "#00C853", name: "亮绿", family: "绿" },
+  { code: "S44", hex: "#1B5E20", name: "墨绿", family: "绿" },
+  { code: "S45", hex: "#A5D6A7", name: "粉绿", family: "绿" },
+  { code: "S46", hex: "#76FF03", name: "荧光绿", family: "绿" },
+  { code: "S47", hex: "#00E676", name: "翠绿", family: "绿" },
+  { code: "S48", hex: "#388E3C", name: "草绿", family: "绿" },
+  { code: "S49", hex: "#66BB6A", name: "嫩绿", family: "绿" },
+  { code: "S50", hex: "#004D40", name: "深青绿", family: "绿" },
+  { code: "S51", hex: "#80CBC4", name: "薄荷绿", family: "绿" },
+  { code: "S52", hex: "#009688", name: "青绿", family: "绿" },
+  { code: "S53", hex: "#4DB6AC", name: "湖绿", family: "绿" },
+  // 蓝色系
+  { code: "S60", hex: "#2196F3", name: "蓝色", family: "蓝" },
+  { code: "S61", hex: "#1565C0", name: "深蓝", family: "蓝" },
+  { code: "S62", hex: "#64B5F6", name: "浅蓝", family: "蓝" },
+  { code: "S63", hex: "#0D47A1", name: "藏蓝", family: "蓝" },
+  { code: "S64", hex: "#42A5F5", name: "亮蓝", family: "蓝" },
+  { code: "S65", hex: "#90CAF9", name: "天蓝", family: "蓝" },
+  { code: "S66", hex: "#1976D2", name: "宝蓝", family: "蓝" },
+  { code: "S67", hex: "#BBDEFB", name: "粉蓝", family: "蓝" },
+  { code: "S68", hex: "#039BE5", name: "电光蓝", family: "蓝" },
+  { code: "S69", hex: "#00ACC1", name: "青蓝", family: "蓝" },
+  { code: "S70", hex: "#006064", name: "深青", family: "蓝" },
+  { code: "S71", hex: "#4DD0E1", name: "浅青", family: "蓝" },
+  { code: "S72", hex: "#00838F", name: "湖蓝", family: "蓝" },
+  // 紫色系
+  { code: "S80", hex: "#9C27B0", name: "紫色", family: "紫" },
+  { code: "S81", hex: "#6A1B9A", name: "深紫", family: "紫" },
+  { code: "S82", hex: "#CE93D8", name: "浅紫", family: "紫" },
+  { code: "S83", hex: "#7B1FA2", name: "暗紫", family: "紫" },
+  { code: "S84", hex: "#BA68C8", name: "淡紫", family: "紫" },
+  { code: "S85", hex: "#4A148C", name: "酱紫", family: "紫" },
+  { code: "S86", hex: "#E1BEE7", name: "粉紫", family: "紫" },
+  { code: "S87", hex: "#7C4DFF", name: "亮紫", family: "紫" },
+  { code: "S88", hex: "#651FFF", name: "艳紫", family: "紫" },
+  { code: "S89", hex: "#311B92", name: "深蓝紫", family: "紫" },
+  { code: "S90", hex: "#B388FF", name: "薰衣草", family: "紫" },
+  // 粉色系
+  { code: "S95", hex: "#E91E63", name: "粉色", family: "粉" },
+  { code: "S96", hex: "#F48FB1", name: "浅粉", family: "粉" },
+  { code: "S97", hex: "#C2185B", name: "深粉", family: "粉" },
+  { code: "S98", hex: "#FF80AB", name: "亮粉", family: "粉" },
+  { code: "S99", hex: "#FCE4EC", name: "淡粉", family: "粉" },
+  { code: "S100", hex: "#AD1457", name: "玫红", family: "粉" },
+  { code: "S101", hex: "#FF4081", name: "艳粉", family: "粉" },
+  { code: "S102", hex: "#F8BBD0", name: "粉白", family: "粉" },
+  // 棕色系
+  { code: "S110", hex: "#795548", name: "棕色", family: "棕" },
+  { code: "S111", hex: "#4E342E", name: "深棕", family: "棕" },
+  { code: "S112", hex: "#A1887F", name: "浅棕", family: "棕" },
+  { code: "S113", hex: "#3E2723", name: "咖啡", family: "棕" },
+  { code: "S114", hex: "#8D6E63", name: "可可", family: "棕" },
+  { code: "S115", hex: "#D7CCC8", name: "米棕", family: "棕" },
+  { code: "S116", hex: "#6D4C41", name: "栗棕", family: "棕" },
+  { code: "S117", hex: "#BCAAA4", name: "奶茶", family: "棕" },
+  { code: "S118", hex: "#5D4037", name: "巧克力", family: "棕" },
+  // 肤色系
+  { code: "S120", hex: "#FFCC80", name: "肤色", family: "肤" },
+  { code: "S121", hex: "#FFB74D", name: "浅肤", family: "肤" },
+  { code: "S122", hex: "#FF9800", name: "深肤", family: "肤" },
+  { code: "S123", hex: "#FFE0B2", name: "亮肤", family: "肤" },
+  { code: "S124", hex: "#D4A574", name: "小麦色", family: "肤" },
+  { code: "S125", hex: "#E8B88A", name: "蜜糖肤", family: "肤" },
+  // 特殊色
+  { code: "S130", hex: "#FFEB3B", name: "荧光黄", family: "荧光" },
+  { code: "S131", hex: "#76FF03", name: "荧光绿", family: "荧光" },
+  { code: "S132", hex: "#FF4081", name: "荧光粉", family: "荧光" },
+  { code: "S133", hex: "#00E5FF", name: "荧光蓝", family: "荧光" },
+  { code: "S134", hex: "#FF6D00", name: "荧光橙", family: "荧光" },
+  // 金银
+  { code: "S140", hex: "#CFD8DC", name: "银色", family: "金属" },
+  { code: "S141", hex: "#FFD700", name: "金色", family: "金属" },
+  { code: "S142", hex: "#F5F5F5", name: "珠光白", family: "金属" },
+  { code: "S143", hex: "#E0E0E0", name: "珠光银", family: "金属" },
+];
+
+// ============================================================
+// Color Conversion
+// ============================================================
+function srgbToLinear(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+function linearToSrgb(c) { c = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1/2.4) - 0.055; return Math.round(Math.max(0, Math.min(1, c)) * 255); }
+
+function hexToRgb(hex) {
+  hex = hex.replace('#','');
+  return [parseInt(hex.substr(0,2),16), parseInt(hex.substr(2,2),16), parseInt(hex.substr(4,2),16)];
+}
+
+// ============================================================
+// OKLab Color Space (Björn Ottosson)
+// ============================================================
+function rgbToOklab(r, g, b) {
+  // sRGB → linear
+  const rl = srgbToLinear(r), gl = srgbToLinear(g), bl = srgbToLinear(b);
+  // linear → LMS
+  const l = 0.4122214708*rl + 0.5363325363*gl + 0.0514459929*bl;
+  const m = 0.2119034982*rl + 0.6806995451*gl + 0.1073969566*bl;
+  const s = 0.0883024619*rl + 0.2817188376*gl + 0.6299787005*bl;
+  // LMS → okLMS (cube root)
+  const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+  // okLMS → OKLab
+  return [
+    0.2104542553*l_ + 0.7936177850*m_ - 0.0040720468*s_,
+    1.9779984951*l_ - 2.4285922050*m_ + 0.4505937099*s_,
+    0.0259040371*l_ + 0.7827717662*m_ - 0.8086757660*s_,
+  ];
+}
+
+// Pre-compute OKLab values for all palette colors
+const PALETTE_LAB = ARTKAL_PALETTE.map(c => {
+  const [r,g,b] = hexToRgb(c.hex);
+  return { ...c, lab: rgbToOklab(r,g,b), rgb: [r,g,b] };
+});
+
+// ============================================================
+// Color Matching (OKLab — perceptually uniform, fast Euclidean)
+// ============================================================
+function findNearestColor(r, g, b) {
+  const lab = rgbToOklab(r, g, b);
+  let best = null, bestDist = Infinity;
+  for (const c of PALETTE_LAB) {
+    if (excludedFamilies.has(c.family)) continue;
+    const dr = lab[0]-c.lab[0], dg = lab[1]-c.lab[1], db = lab[2]-c.lab[2];
+    const d = dr*dr + dg*dg + db*db;
+    if (d < bestDist) { bestDist = d; best = c; }
+  }
+  return best;
+}
+
+// ============================================================
+// Median Filter (3x3 — removes isolated single-bead noise)
+// ============================================================
+function medianFilter(grid, gridW, gridH) {
+  const out = grid.map(row => row.map(c => c));
+  for (let y = 1; y < gridH - 1; y++) {
+    for (let x = 1; x < gridW - 1; x++) {
+      const center = grid[y][x];
+      if (!center) continue;
+      const neighbors = [];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const c = grid[y+dy][x+dx];
+          if (c) neighbors.push(c);
+        }
+      }
+      if (neighbors.length < 5) continue;
+      // Count occurrences, pick most frequent
+      const freq = {};
+      for (const c of neighbors) freq[c.code] = (freq[c.code] || 0) + 1;
+      let maxCode = center.code, maxCount = 0;
+      for (const [code, count] of Object.entries(freq)) {
+        if (count > maxCount) { maxCount = count; maxCode = code; }
+      }
+      if (maxCode !== center.code && maxCount >= 3) {
+        out[y][x] = PALETTE_LAB.find(c => c.code === maxCode);
+      }
+    }
+  }
+  return out;
+}
+
+// ============================================================
+// Floyd-Steinberg Dithering
+// ============================================================
+function ditherGrid(gridW, gridH, data) {
+  const grid = [];
+  const errR = new Float32Array(gridW * gridH);
+  const errG = new Float32Array(gridW * gridH);
+  const errB = new Float32Array(gridW * gridH);
+
+  for (let y = 0; y < gridH; y++)
+    for (let x = 0; x < gridW; x++) {
+      const i = (y * gridW + x) * 4;
+      errR[y*gridW+x] = data[i]; errG[y*gridW+x] = data[i+1]; errB[y*gridW+x] = data[i+2];
+    }
+
+  for (let y = 0; y < gridH; y++) {
+    const row = [];
+    for (let x = 0; x < gridW; x++) {
+      const i = y * gridW + x;
+      if (data[i*4+3] < 128) { row.push(null); continue; }
+
+      const r = Math.max(0, Math.min(255, Math.round(errR[i])));
+      const g = Math.max(0, Math.min(255, Math.round(errG[i])));
+      const b = Math.max(0, Math.min(255, Math.round(errB[i])));
+      const bead = findNearestColor(r, g, b);
+      row.push(bead);
+
+      const er = r - bead.rgb[0], eg = g - bead.rgb[1], eb = b - bead.rgb[2];
+      const n = (xx,yy) => yy*gridW+xx;
+      if (x+1<gridW)            { errR[n(x+1,y)]+=er*7/16; errG[n(x+1,y)]+=eg*7/16; errB[n(x+1,y)]+=eb*7/16; }
+      if (x>0 && y+1<gridH)     { errR[n(x-1,y+1)]+=er*3/16; errG[n(x-1,y+1)]+=eg*3/16; errB[n(x-1,y+1)]+=eb*3/16; }
+      if (y+1<gridH)            { errR[n(x,y+1)]+=er*5/16; errG[n(x,y+1)]+=eg*5/16; errB[n(x,y+1)]+=eb*5/16; }
+      if (x+1<gridW && y+1<gridH){ errR[n(x+1,y+1)]+=er/16; errG[n(x+1,y+1)]+=eg/16; errB[n(x+1,y+1)]+=eb/16; }
+    }
+    grid.push(row);
+  }
+  return grid;
+}
+
+// ============================================================
+// App State
+// ============================================================
+let state = {
+  gridW: 58, gridH: 58,
+  grid: null,        // 2D array of { code, hex, name, family } or null (empty)
+  originalImage: null,
+  zoom: 1, panX: 0, panY: 0,
+  isDragging: false, dragStartX: 0, dragStartY: 0,
+  editing: false, editingCell: null,
+  editTool: 'pencil', selectedColor: null,
+  isPainting: false, lastPaintCell: null, shapeStart: null,
+  stepMode: null, stepIndex: 0, stepColorOrder: [],
+  history: [], historyIndex: -1,
+};
+
+let excludedFamilies = new Set();
+
+// ============================================================
+// DOM References
+// ============================================================
+const $ = id => document.getElementById(id);
+const canvas = $('mainCanvas');
+const ctx = canvas.getContext('2d');
+const canvasArea = $('canvasArea');
+
+// ============================================================
+// Initialize
+// ============================================================
+function init() {
+  setupUpload();
+  setupBoardSize();
+  setupColorFilter();
+  setupCanvasInteraction();
+  setupToolbar();
+  setupEditToolbar();
+  setupStepGuide();
+  setupLegendSearch();
+  setupInfoTips();
+  $('showNumbers').addEventListener('change', () => render());
+  $('enableDither').addEventListener('change', () => {
+    if (state.grid) { showToast('重新生成图案以应用抖动'); }
+  });
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+}
+
+// ============================================================
+// Upload
+// ============================================================
+function setupUpload() {
+  const zone = $('uploadZone');
+  const input = $('fileInput');
+
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) loadImage(e.dataTransfer.files[0]);
+  });
+  input.addEventListener('change', e => { if (e.target.files.length) loadImage(e.target.files[0]); });
+}
+
+function loadImage(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      state.originalImage = img;
+      $('previewBox').style.display = 'block';
+      $('previewImg').src = e.target.result;
+      $('btnConvert').disabled = false;
+      showToast('图片已加载');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ============================================================
+// Board Size
+// ============================================================
+const RESOLUTION_MAP = { low: 29, medium: 58, high: 87, ultra: 116, hd: 145, fhd: 174 };
+
+function setupBoardSize() {
+  const sel = $('boardSize');
+  sel.addEventListener('change', () => {
+    const v = sel.value;
+    $('customSizeRow').style.display = v === 'custom' ? 'flex' : 'none';
+  });
+  $('customW').addEventListener('change', () => { state.gridW = parseInt($('customW').value) || 58; });
+  $('customH').addEventListener('change', () => { state.gridH = parseInt($('customH').value) || 58; });
+}
+
+// Calculate grid size that preserves image aspect ratio
+function calcAutoSize(imgW, imgH, targetLong) {
+  const ratio = imgW / imgH;
+  let gw, gh;
+  if (ratio >= 1) {
+    // Landscape or square
+    gw = targetLong;
+    gh = Math.max(10, Math.round(targetLong / ratio));
+  } else {
+    // Portrait
+    gh = targetLong;
+    gw = Math.max(10, Math.round(targetLong * ratio));
+  }
+  return [gw, gh];
+}
+
+// ============================================================
+// Color Filter
+// ============================================================
+function setupColorFilter() {
+  const families = [...new Set(ARTKAL_PALETTE.map(c => c.family))];
+  const container = $('colorFilter');
+  families.forEach(f => {
+    const chip = document.createElement('span');
+    chip.className = 'chip active';
+    chip.textContent = f;
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('active');
+      if (chip.classList.contains('active')) excludedFamilies.delete(f);
+      else excludedFamilies.add(f);
+    });
+    container.appendChild(chip);
+  });
+}
+
+// ============================================================
+// Canvas Resize
+// ============================================================
+function resizeCanvas() {
+  const rect = canvasArea.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  render();
+}
+
+// ============================================================
+// Convert Image → Bead Grid
+// ============================================================
+$('btnConvert').addEventListener('click', convertImage);
+
+function convertImage() {
+  if (!state.originalImage) return;
+
+  const img = state.originalImage;
+  const imgW = img.naturalWidth || img.width;
+  const imgH = img.naturalHeight || img.height;
+  const mode = $('boardSize').value;
+
+  // Resolution modes: calculate grid size from image aspect ratio
+  if (mode === 'auto' || mode in RESOLUTION_MAP) {
+    let target;
+    if (mode === 'auto') {
+      const longSide = Math.max(imgW, imgH);
+      if (longSide <= 200) target = 29;
+      else if (longSide <= 500) target = 58;
+      else if (longSide <= 1000) target = 87;
+      else target = 116;
+    } else {
+      target = RESOLUTION_MAP[mode];
+    }
+    const [gw, gh] = calcAutoSize(imgW, imgH, target);
+    state.gridW = gw;
+    state.gridH = gh;
+  }
+
+  const { gridW, gridH } = state;
+
+  // Center-crop: compute source rect that matches grid aspect ratio
+  const gridRatio = gridW / gridH;
+  const imgRatio = imgW / imgH;
+  let sx, sy, sw, sh;
+  if (imgRatio > gridRatio) {
+    // Image is wider — crop sides
+    sh = imgH;
+    sw = imgH * gridRatio;
+    sx = (imgW - sw) / 2;
+    sy = 0;
+  } else {
+    // Image is taller — crop top/bottom
+    sw = imgW;
+    sh = imgW / gridRatio;
+    sx = 0;
+    sy = (imgH - sh) / 2;
+  }
+
+  // Create temp canvas to sample image (center-cropped, no stretch)
+  const tmpCanvas = document.createElement('canvas');
+  tmpCanvas.width = gridW;
+  tmpCanvas.height = gridH;
+  const tmpCtx = tmpCanvas.getContext('2d');
+  tmpCtx.drawImage(img, sx, sy, sw, sh, 0, 0, gridW, gridH);
+  const imageData = tmpCtx.getImageData(0, 0, gridW, gridH);
+  const data = imageData.data;
+
+  // Build grid
+  let grid;
+  if ($('enableDither').checked) {
+    grid = ditherGrid(gridW, gridH, data);
+    grid = medianFilter(grid, gridW, gridH);
+  } else {
+    grid = [];
+    for (let y = 0; y < gridH; y++) {
+      const row = [];
+      for (let x = 0; x < gridW; x++) {
+        const i = (y * gridW + x) * 4;
+        const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+        if (a < 128) row.push(null);
+        else row.push(findNearestColor(r, g, b));
+      }
+      grid.push(row);
+    }
+  }
+
+  state.grid = grid;
+  saveHistory();
+  $('emptyHint').style.display = 'none';
+  $('zoomInfo').style.display = 'block';
+  $('gridInfo').style.display = 'block';
+
+  // Auto-fit zoom
+  const areaRect = canvasArea.getBoundingClientRect();
+  const margin = 80;
+  state.zoom = Math.min((areaRect.width - margin) / gridW, (areaRect.height - margin) / gridH, 16);
+  state.zoom = Math.max(state.zoom, 0.5);
+  centerGrid();
+  render();
+  updateLegend();
+  showToast(`已生成 ${gridW}×${gridH} 拼豆图案`);
+}
+
+function centerGrid() {
+  const areaRect = canvasArea.getBoundingClientRect();
+  const gridPxW = state.gridW * state.zoom;
+  const gridPxH = state.gridH * state.zoom;
+  state.panX = (areaRect.width - gridPxW) / 2;
+  state.panY = (areaRect.height - gridPxH) / 2;
+}
+
+// ============================================================
+// Render
+// ============================================================
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!state.grid) return;
+
+  const { grid, gridW, gridH, zoom, panX, panY } = state;
+  const bgColor = $('bgColor').value;
+  const shape = $('beadShape').value;
+  const showNumbers = $('showNumbers').checked;
+
+  // Draw background for grid area
+  ctx.save();
+  ctx.translate(panX, panY);
+  ctx.scale(zoom, zoom);
+
+  if (bgColor !== 'transparent') {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, gridW, gridH);
+  }
+
+  // Draw beads
+  const stepHighlight = state.stepMode !== null ? getStepHighlightedCells() : null;
+
+  for (let y = 0; y < gridH; y++) {
+    for (let x = 0; x < gridW; x++) {
+      const bead = grid[y][x];
+      if (!bead) continue;
+
+      const isHighlighted = !stepHighlight || stepHighlight.has(`${x},${y}`);
+      const alpha = stepHighlight && !isHighlighted ? 0.15 : 1;
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = bead.hex;
+
+      const cx = x + 0.5, cy = y + 0.5;
+      const r = 0.42;
+
+      if (shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        // Subtle 3D effect
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        ctx.beginPath();
+        ctx.arc(cx - r*0.25, cy - r*0.25, r*0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (shape === 'square') {
+        ctx.fillRect(x + 0.05, y + 0.05, 0.9, 0.9);
+      } else {
+        roundRect(ctx, x + 0.05, y + 0.05, 0.9, 0.9, 0.12);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Draw labels
+  if (showNumbers) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fontSize = Math.min(0.35, 0.35);
+    ctx.font = `bold ${fontSize}px sans-serif`;
+
+    for (let y = 0; y < gridH; y++) {
+      for (let x = 0; x < gridW; x++) {
+        const bead = grid[y][x];
+        if (!bead) continue;
+        const isHighlighted = !stepHighlight || stepHighlight.has(`${x},${y}`);
+        if (stepHighlight && !isHighlighted) continue;
+
+        const cx = x + 0.5, cy = y + 0.5;
+        // Contrast text color
+        const [r,g,b] = hexToRgb(bead.hex);
+        const lum = 0.299*r + 0.587*g + 0.114*b;
+        ctx.fillStyle = lum > 128 ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)';
+        ctx.fillText(bead.code, cx, cy);
+      }
+    }
+  }
+
+  // Draw row/column numbers
+  if (zoom >= 6) {
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.font = `bold ${Math.min(0.4, 8/zoom)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let y = 0; y < gridH; y++) {
+      ctx.fillText(y + 1, -0.5, y + 0.5);
+    }
+    ctx.textAlign = 'center';
+    for (let x = 0; x < gridW; x++) {
+      ctx.fillText(x + 1, x + 0.5, -0.5);
+    }
+  }
+
+  ctx.restore();
+
+  // Update info
+  $('zoomInfo').textContent = `${Math.round(zoom * 100)}%`;
+  $('gridInfo').textContent = `${gridW} × ${gridH} = ${gridW * gridH} 颗`;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ============================================================
+// Canvas Interaction (Zoom, Pan, Click)
+// ============================================================
+function setupCanvasInteraction() {
+  // Wheel zoom
+  canvasArea.addEventListener('wheel', e => {
+    if (!state.grid) return;
+    e.preventDefault();
+    const rect = canvasArea.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const oldZoom = state.zoom;
+    const factor = e.deltaY < 0 ? 1.15 : 1/1.15;
+    state.zoom = Math.max(0.3, Math.min(40, state.zoom * factor));
+
+    // Zoom towards mouse
+    state.panX = mx - (mx - state.panX) * (state.zoom / oldZoom);
+    state.panY = my - (my - state.panY) * (state.zoom / oldZoom);
+
+    render();
+  }, { passive: false });
+
+  // Pan + Edit interaction
+  let panStartX, panStartY, panStartPanX, panStartPanY;
+  let previewPixels = null; // for line/rect preview
+
+  function getGridPos(e) {
+    const rect = canvasArea.getBoundingClientRect();
+    const mx = e.clientX - rect.left - state.panX;
+    const my = e.clientY - rect.top - state.panY;
+    return { gx: Math.floor(mx / state.zoom), gy: Math.floor(my / state.zoom) };
+  }
+
+  canvas.addEventListener('mousedown', e => {
+    if (!state.grid) return;
+
+    // Middle button: always pan
+    if (e.button === 1) {
+      e.preventDefault();
+      state.isDragging = true;
+      panStartX = e.clientX; panStartY = e.clientY;
+      panStartPanX = state.panX; panStartPanY = state.panY;
+      canvasArea.classList.add('panning');
+      return;
+    }
+
+    // Right-click: toggle edit mode (handled by contextmenu)
+    if (e.button !== 0) return;
+
+    if (!state.editing) {
+      // Pan mode
+      state.isDragging = true;
+      panStartX = e.clientX; panStartY = e.clientY;
+      panStartPanX = state.panX; panStartPanY = state.panY;
+      canvasArea.classList.add('panning');
+      return;
+    }
+
+    // Edit mode
+    const { gx, gy } = getGridPos(e);
+    if (gx < 0 || gx >= state.gridW || gy < 0 || gy >= state.gridH) return;
+
+    if (state.editTool === 'fill') {
+      floodFill(gx, gy, state.selectedColor);
+      saveHistory();
+    } else if (state.editTool === 'eyedropper') {
+      const cell = state.grid[gy][gx];
+      if (cell) {
+        setEditColor(cell);
+        state.editTool = 'pencil';
+        updateEditToolbar();
+        showToast(`已拾取 ${cell.name}`);
+      }
+    } else if (state.editTool === 'line' || state.editTool === 'rect') {
+      state.shapeStart = { x: gx, y: gy };
+      previewPixels = [[gx, gy]];
+    } else {
+      // pencil / eraser
+      state.isPainting = true;
+      state.lastPaintCell = `${gx},${gy}`;
+      paintCell(gx, gy);
+    }
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (state.isDragging) {
+      state.panX = panStartPanX + (e.clientX - panStartX);
+      state.panY = panStartPanY + (e.clientY - panStartY);
+      render();
+      return;
+    }
+
+    if (!state.editing || !state.grid) return;
+    const { gx, gy } = getGridPos(e);
+    if (gx < 0 || gx >= state.gridW || gy < 0 || gy >= state.gridH) return;
+
+    if (state.isPainting) {
+      const key = `${gx},${gy}`;
+      if (key !== state.lastPaintCell) {
+        state.lastPaintCell = key;
+        paintCell(gx, gy);
+      }
+    } else if (state.shapeStart) {
+      // Preview line/rect
+      if (state.editTool === 'line') {
+        previewPixels = getLinePixels(state.shapeStart.x, state.shapeStart.y, gx, gy);
+      } else if (state.editTool === 'rect') {
+        previewPixels = getRectPixels(state.shapeStart.x, state.shapeStart.y, gx, gy);
+      }
+      render();
+      // Draw preview overlay
+      ctx.save();
+      ctx.translate(state.panX, state.panY);
+      ctx.scale(state.zoom, state.zoom);
+      ctx.globalAlpha = 0.5;
+      for (const [px, py] of previewPixels) {
+        if (px >= 0 && px < state.gridW && py >= 0 && py < state.gridH) {
+          ctx.fillStyle = state.editTool === 'eraser' ? '#ff0000' : (state.selectedColor ? state.selectedColor.hex : '#ccc');
+          ctx.fillRect(px + 0.05, py + 0.05, 0.9, 0.9);
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (state.isDragging) {
+      state.isDragging = false;
+      canvasArea.classList.remove('panning');
+    }
+
+    if (state.isPainting) {
+      state.isPainting = false;
+      state.lastPaintCell = null;
+      saveHistory();
+    }
+
+    if (state.shapeStart && previewPixels) {
+      // Confirm shape
+      const color = state.editTool === 'eraser' ? null : state.selectedColor;
+      for (const [px, py] of previewPixels) {
+        if (px >= 0 && px < state.gridW && py >= 0 && py < state.gridH) {
+          state.grid[py][px] = color ? { ...color } : null;
+        }
+      }
+      state.shapeStart = null;
+      previewPixels = null;
+      saveHistory();
+      render();
+      updateLegend();
+    }
+  });
+
+  // Double click to reset view
+  canvas.addEventListener('dblclick', e => {
+    if (!state.grid) return;
+    centerGrid();
+    render();
+  });
+
+  // Toggle edit mode with right-click or key
+  canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    toggleEditMode();
+  });
+
+  // Touch support
+  let touches = {};
+  let lastPinchDist = 0;
+  canvas.addEventListener('touchstart', e => {
+    if (!state.grid) return;
+    e.preventDefault();
+    for (const t of e.changedTouches) touches[t.identifier] = { x: t.clientX, y: t.clientY };
+    if (e.touches.length === 1) {
+      panStartX = e.touches[0].clientX; panStartY = e.touches[0].clientY;
+      panStartPanX = state.panX; panStartPanY = state.panY;
+    }
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      lastPinchDist = Math.sqrt(dx*dx + dy*dy);
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      state.panX = panStartPanX + (e.touches[0].clientX - panStartX);
+      state.panY = panStartPanY + (e.touches[0].clientY - panStartY);
+      render();
+    }
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      const factor = dist / lastPinchDist;
+      state.zoom = Math.max(0.3, Math.min(40, state.zoom * factor));
+      lastPinchDist = dist;
+      render();
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', e => {
+    for (const t of e.changedTouches) delete touches[t.identifier];
+  });
+}
+
+function toggleEditMode() {
+  state.editing = !state.editing;
+  canvasArea.classList.toggle('editing', state.editing);
+  $('btnToggleEdit').classList.toggle('active', state.editing);
+  $('editToolbar').classList.toggle('visible', state.editing);
+  if (state.editing) {
+    state.editTool = 'pencil';
+    updateEditToolbar();
+    showToast('编辑模式：画笔绘制，右键退出');
+  } else {
+    hideColorPicker();
+    state.isPainting = false;
+    state.shapeStart = null;
+    showToast('已退出编辑模式');
+  }
+}
+
+// ============================================================
+// Color Picker
+// ============================================================
+function showColorPicker(px, py, gx, gy) {
+  state.editingCell = { x: gx, y: gy };
+  const popup = $('colorPicker');
+
+  // Build picker grid
+  let html = '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">选择新颜色 (点击格子右键切换编辑模式)</div>';
+  html += '<div class="color-picker-grid">';
+  for (const c of PALETTE_LAB) {
+    if (excludedFamilies.has(c.family)) continue;
+    const current = state.grid[gy][gx];
+    const isActive = current && current.code === c.code;
+    html += `<div class="swatch${isActive?' active':''}" style="background:${c.hex}" data-code="${c.code}" title="${c.name} (${c.code})"></div>`;
+  }
+  html += '</div>';
+  popup.innerHTML = html;
+
+  // Position
+  const areaRect = canvasArea.getBoundingClientRect();
+  let left = px + 10, top = py + 10;
+  if (left + 280 > areaRect.width) left = px - 290;
+  if (top + 360 > areaRect.height) top = areaRect.height - 370;
+  popup.style.left = left + 'px';
+  popup.style.top = top + 'px';
+  popup.classList.add('visible');
+
+  // Click handler
+  popup.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const code = sw.dataset.code;
+      const newColor = PALETTE_LAB.find(c => c.code === code);
+      if (newColor && state.editingCell) {
+        state.grid[state.editingCell.y][state.editingCell.x] = newColor;
+        setEditColor(newColor);
+        saveHistory();
+        render();
+        updateLegend();
+      }
+      hideColorPicker();
+    });
+  });
+}
+
+function hideColorPicker() {
+  $('colorPicker').classList.remove('visible');
+  state.editingCell = null;
+}
+
+// Close picker on outside click
+document.addEventListener('click', e => {
+  if (!$('colorPicker').contains(e.target) && !e.target.closest('.canvas-area canvas')) {
+    hideColorPicker();
+  }
+});
+
+// ============================================================
+// Info Tips (fixed positioning for overflow containers)
+// ============================================================
+function setupInfoTips() {
+  document.querySelectorAll('.info-tip').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--tip-top', (rect.bottom + 6) + 'px');
+      el.style.setProperty('--tip-left', rect.left + 'px');
+    });
+  });
+}
+
+// ============================================================
+// Edit Toolbar
+// ============================================================
+function setupEditToolbar() {
+  $('editToolbar').querySelectorAll('.etool[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.editTool = btn.dataset.tool;
+      updateEditToolbar();
+    });
+  });
+  updateEditColorDisplay();
+}
+
+function updateEditToolbar() {
+  $('editToolbar').querySelectorAll('.etool[data-tool]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tool === state.editTool);
+  });
+}
+
+function updateEditColorDisplay() {
+  const disp = $('editColorDisplay');
+  disp.style.background = state.selectedColor ? state.selectedColor.hex : '#ccc';
+}
+
+function setEditColor(color) {
+  state.selectedColor = color;
+  updateEditColorDisplay();
+}
+
+// ============================================================
+// Drawing Tools
+// ============================================================
+function paintCell(gx, gy) {
+  if (gx < 0 || gx >= state.gridW || gy < 0 || gy >= state.gridH) return;
+  if (state.editTool === 'eraser') {
+    state.grid[gy][gx] = null;
+  } else if (state.selectedColor) {
+    state.grid[gy][gx] = state.selectedColor;
+  }
+  render();
+  updateLegend();
+}
+
+function floodFill(gx, gy, newColor) {
+  if (gx < 0 || gx >= state.gridW || gy < 0 || gy >= state.gridH) return;
+  const target = state.grid[gy][gx];
+  const targetCode = target ? target.code : null;
+  const newCode = newColor ? newColor.code : null;
+  if (targetCode === newCode) return;
+
+  const stack = [[gx, gy]];
+  const visited = new Set();
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    const key = `${x},${y}`;
+    if (visited.has(key)) continue;
+    if (x < 0 || x >= state.gridW || y < 0 || y >= state.gridH) continue;
+    const cell = state.grid[y][x];
+    const cellCode = cell ? cell.code : null;
+    if (cellCode !== targetCode) continue;
+    visited.add(key);
+    state.grid[y][x] = newColor ? { ...newColor } : null;
+    stack.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);
+  }
+  render();
+  updateLegend();
+}
+
+function getLinePixels(x0, y0, x1, y1) {
+  const pixels = [];
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  let cx = x0, cy = y0;
+  while (true) {
+    pixels.push([cx, cy]);
+    if (cx === x1 && cy === y1) break;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; cx += sx; }
+    if (e2 < dx) { err += dx; cy += sy; }
+  }
+  return pixels;
+}
+
+function getRectPixels(x0, y0, x1, y1) {
+  const pixels = [];
+  const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+  const minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+  for (let x = minX; x <= maxX; x++) { pixels.push([x, minY]); pixels.push([x, maxY]); }
+  for (let y = minY + 1; y < maxY; y++) { pixels.push([minX, y]); pixels.push([maxX, y]); }
+  return pixels;
+}
+
+// ============================================================
+// History (Undo/Redo)
+// ============================================================
+function saveHistory() {
+  if (!state.grid) return;
+  const snapshot = state.grid.map(row => row.map(cell => cell ? { ...cell } : null));
+  state.history = state.history.slice(0, state.historyIndex + 1);
+  state.history.push(snapshot);
+  if (state.history.length > 50) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+  updateHistoryButtons();
+}
+
+function undo() {
+  if (state.historyIndex <= 0) return;
+  state.historyIndex--;
+  state.grid = state.history[state.historyIndex].map(row => row.map(cell => cell ? { ...cell } : null));
+  render();
+  updateLegend();
+  updateHistoryButtons();
+}
+
+function redo() {
+  if (state.historyIndex >= state.history.length - 1) return;
+  state.historyIndex++;
+  state.grid = state.history[state.historyIndex].map(row => row.map(cell => cell ? { ...cell } : null));
+  render();
+  updateLegend();
+  updateHistoryButtons();
+}
+
+function updateHistoryButtons() {
+  $('btnUndo').disabled = state.historyIndex <= 0;
+  $('btnRedo').disabled = state.historyIndex >= state.history.length - 1;
+}
+
+// ============================================================
+// Toolbar
+// ============================================================
+function setupToolbar() {
+  $('btnUndo').addEventListener('click', undo);
+  $('btnRedo').addEventListener('click', redo);
+  $('btnStepGuide').addEventListener('click', () => {
+    if (state.stepMode) exitStepMode();
+    else enterStepMode('row');
+  });
+  $('btnToggleEdit').addEventListener('click', toggleEditMode);
+  $('btnExportPNG').addEventListener('click', () => {
+    if (!state.grid) return showToast('请先生成图案');
+    $('exportModal').classList.add('visible');
+  });
+  $('exportCancel').addEventListener('click', () => $('exportModal').classList.remove('visible'));
+  $('exportConfirm').addEventListener('click', () => {
+    $('exportModal').classList.remove('visible');
+    exportPNG();
+  });
+  $('btnExportJSON').addEventListener('click', exportJSON);
+  $('btnImportJSON').addEventListener('click', () => $('jsonInput').click());
+  $('jsonInput').addEventListener('change', importJSON);
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undo(); }
+    if (e.ctrlKey && e.key === 'y') { e.preventDefault(); redo(); }
+    if (e.key === 'e') toggleEditMode();
+    if (e.key === 'Escape') { hideColorPicker(); if (state.stepMode) exitStepMode(); }
+    // Edit tool shortcuts (only when editing)
+    if (state.editing && !e.ctrlKey) {
+      if (e.key === 'b') { state.editTool = 'pencil'; updateEditToolbar(); }
+      if (e.key === 'x') { state.editTool = 'eraser'; updateEditToolbar(); }
+      if (e.key === 'g') { state.editTool = 'fill'; updateEditToolbar(); }
+      if (e.key === 'i') { state.editTool = 'eyedropper'; updateEditToolbar(); }
+      if (e.key === 'l') { state.editTool = 'line'; updateEditToolbar(); }
+      if (e.key === 'r') { state.editTool = 'rect'; updateEditToolbar(); }
+    }
+  });
+}
+
+// ============================================================
+// Legend
+// ============================================================
+function updateLegend() {
+  if (!state.grid) return;
+
+  const counts = {};
+  const families = {};
+  for (const row of state.grid) {
+    for (const bead of row) {
+      if (!bead) continue;
+      if (!counts[bead.code]) {
+        counts[bead.code] = { ...bead, count: 0 };
+        if (!families[bead.family]) families[bead.family] = [];
+        families[bead.family].push(counts[bead.code]);
+      }
+      counts[bead.code].count++;
+    }
+  }
+
+  // Sort families
+  const familyOrder = ['红','橙','黄','绿','蓝','紫','粉','棕','肤','灰','白黑','荧光','金属'];
+  const sortedFamilies = Object.keys(families).sort((a,b) => familyOrder.indexOf(a) - familyOrder.indexOf(b));
+
+  const list = $('legendList');
+  const searchTerm = $('legendSearch').value.toLowerCase();
+  let html = '';
+  let totalColors = 0, totalBeads = 0;
+
+  for (const fam of sortedFamilies) {
+    const items = families[fam].filter(c =>
+      !searchTerm || c.name.includes(searchTerm) || c.code.toLowerCase().includes(searchTerm)
+    ).sort((a,b) => b.count - a.count);
+
+    if (!items.length) continue;
+
+    html += `<div class="legend-family"><div class="legend-family-name">${fam}</div>`;
+    for (const c of items) {
+      totalColors++;
+      totalBeads += c.count;
+      html += `<div class="legend-item" data-code="${c.code}">
+        <div class="legend-swatch" style="background:${c.hex}"></div>
+        <div class="legend-item-info">
+          <div class="legend-item-name">${c.name}</div>
+          <div class="legend-item-code">${c.code}</div>
+        </div>
+        <div class="legend-item-count">${c.count}</div>
+      </div>`;
+    }
+    html += '</div>';
+  }
+
+  if (!html) html = '<div style="text-align:center;padding:40px 16px;color:var(--text3);font-size:13px">无匹配颜色</div>';
+
+  list.innerHTML = html;
+  $('legendCount').textContent = `${totalColors}色 / ${totalBeads}颗`;
+
+  // Click legend item to select for editing
+  list.querySelectorAll('.legend-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const code = item.dataset.code;
+      const color = PALETTE_LAB.find(c => c.code === code);
+      if (!state.editing) toggleEditMode();
+      state.editTool = 'pencil';
+      setEditColor(color);
+      updateEditToolbar();
+      list.querySelectorAll('.legend-item').forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      showToast(`已选择 ${color.name}，画笔模式`);
+    });
+  });
+}
+
+function setupLegendSearch() {
+  $('legendSearch').addEventListener('input', updateLegend);
+}
+
+// ============================================================
+// Step Guide
+// ============================================================
+function setupStepGuide() {
+  // Toggle step mode
+  document.addEventListener('keydown', e => {
+    if (e.key === 'g' && !e.ctrlKey) {
+      if (state.stepMode) exitStepMode();
+      else enterStepMode('row');
+    }
+  });
+
+  // Mode buttons
+  $('stepBar').querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.grid) return;
+      if (!$('stepBar').classList.contains('visible')) enterStepMode(btn.dataset.mode);
+      state.stepMode = btn.dataset.mode;
+      state.stepIndex = 0;
+      $('stepBar').querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+      updateStepInfo();
+    });
+  });
+
+  $('stepPrev').addEventListener('click', () => {
+    if (state.stepIndex > 0) { state.stepIndex--; render(); updateStepInfo(); }
+  });
+  $('stepNext').addEventListener('click', () => {
+    const max = getMaxStep();
+    if (state.stepIndex < max) { state.stepIndex++; render(); updateStepInfo(); }
+  });
+  $('stepExit').addEventListener('click', exitStepMode);
+}
+
+function enterStepMode(mode) {
+  if (!state.grid) return;
+  state.stepMode = mode || 'row';
+  state.stepIndex = 0;
+  $('stepBar').classList.add('visible');
+  $('btnStepGuide').classList.add('active');
+  $('stepBar').querySelectorAll('[data-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === state.stepMode);
+  });
+  render();
+  updateStepInfo();
+  showToast('引导模式已开启 (按 G 切换)');
+}
+
+function exitStepMode() {
+  state.stepMode = null;
+  $('stepBar').classList.remove('visible');
+  $('btnStepGuide').classList.remove('active');
+  render();
+}
+
+function getMaxStep() {
+  if (state.stepMode === 'row') return state.gridH - 1;
+  // Color mode
+  const colors = getUsedColorCodes();
+  return colors.length - 1;
+}
+
+function getUsedColorCodes() {
+  const codes = new Set();
+  for (const row of state.grid) for (const bead of row) if (bead) codes.add(bead.code);
+  return [...codes];
+}
+
+function getStepHighlightedCells() {
+  const cells = new Set();
+  if (state.stepMode === 'row') {
+    if (state.stepIndex >= 0 && state.stepIndex < state.gridH)
+      for (let x = 0; x < state.gridW; x++) cells.add(`${x},${state.stepIndex}`);
+  } else if (state.stepMode === 'color') {
+    const codes = getUsedColorCodes();
+    if (state.stepIndex >= 0 && state.stepIndex < codes.length) {
+      const targetCode = codes[state.stepIndex];
+      for (let y = 0; y < state.gridH; y++)
+        for (let x = 0; x < state.gridW; x++)
+          if (state.grid[y][x] && state.grid[y][x].code === targetCode)
+            cells.add(`${x},${y}`);
+    }
+  }
+  return cells;
+}
+
+function updateStepInfo() {
+  if (state.stepMode === 'row') {
+    const y = state.stepIndex;
+    $('stepLabel').textContent = `第 ${y + 1} / ${state.gridH} 行`;
+    $('stepFill').style.width = `${((y + 1) / state.gridH) * 100}%`;
+
+    // Count colors in this row
+    const counts = {};
+    for (let x = 0; x < state.gridW; x++) {
+      const bead = state.grid[y][x];
+      if (bead) counts[bead.name] = (counts[bead.name] || 0) + 1;
+    }
+    const info = Object.entries(counts).map(([n,c]) => `${n}×${c}`).join(' ');
+    $('stepHighlightInfo').textContent = info || '(空行)';
+  } else {
+    const codes = getUsedColorCodes();
+    const code = codes[state.stepIndex];
+    const bead = PALETTE_LAB.find(c => c.code === code);
+    let count = 0;
+    for (const row of state.grid) for (const b of row) if (b && b.code === code) count++;
+    $('stepLabel').textContent = `${bead.name} (${code}) — ${count}颗`;
+    $('stepFill').style.width = `${((state.stepIndex + 1) / codes.length) * 100}%`;
+    $('stepHighlightInfo').textContent = `颜色 ${state.stepIndex + 1} / ${codes.length}`;
+  }
+}
+
+// ============================================================
+// Export
+// ============================================================
+function exportPNG() {
+  if (!state.grid) return;
+
+  const { grid, gridW, gridH } = state;
+  const shape = $('exportShape').value === 'auto' ? $('beadShape').value : $('exportShape').value;
+  const showCode = $('exportShowCode').checked;
+  const cellSize = parseInt($('exportCellSize').value);
+  const bgMode = $('exportBg').value;
+  const pad = 40;
+  const legendW = 200;
+  const w = gridW * cellSize + pad * 2 + legendW;
+  const h = Math.max(gridH * cellSize + pad * 2, 600);
+
+  const expCanvas = document.createElement('canvas');
+  expCanvas.width = w;
+  expCanvas.height = h;
+  const ectx = expCanvas.getContext('2d');
+
+  // Background
+  if (bgMode === 'transparent') {
+    // leave transparent
+  } else if (bgMode === 'white') {
+    ectx.fillStyle = '#ffffff';
+    ectx.fillRect(0, 0, w, h);
+  } else {
+    ectx.fillStyle = '#1a1a2e';
+    ectx.fillRect(0, 0, w, h);
+  }
+
+  // Grid background
+  if (bgMode === 'transparent') {
+    ectx.fillStyle = 'rgba(42,42,42,0.8)';
+  } else if (bgMode === 'white') {
+    ectx.fillStyle = '#e8e8e8';
+  } else {
+    ectx.fillStyle = '#2a2a2a';
+  }
+  const ox = pad, oy = pad;
+  ectx.fillRect(ox, oy, gridW * cellSize, gridH * cellSize);
+
+  // Draw beads
+  for (let y = 0; y < gridH; y++) {
+    for (let x = 0; x < gridW; x++) {
+      const bead = grid[y][x];
+      if (!bead) continue;
+      const cx = ox + x * cellSize + cellSize / 2;
+      const cy = oy + y * cellSize + cellSize / 2;
+      const r = cellSize * 0.42;
+
+      ectx.fillStyle = bead.hex;
+
+      if (shape === 'circle') {
+        ectx.beginPath();
+        ectx.arc(cx, cy, r, 0, Math.PI * 2);
+        ectx.fill();
+        // 3D highlight
+        ectx.fillStyle = 'rgba(255,255,255,0.15)';
+        ectx.beginPath();
+        ectx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.5, 0, Math.PI * 2);
+        ectx.fill();
+      } else if (shape === 'square') {
+        const px = ox + x * cellSize + cellSize * 0.05;
+        const py = oy + y * cellSize + cellSize * 0.05;
+        ectx.fillRect(px, py, cellSize * 0.9, cellSize * 0.9);
+      } else {
+        // rounded
+        const px = ox + x * cellSize + cellSize * 0.05;
+        const py = oy + y * cellSize + cellSize * 0.05;
+        const sz = cellSize * 0.9;
+        const rad = cellSize * 0.12;
+        ectx.beginPath();
+        ectx.moveTo(px + rad, py);
+        ectx.lineTo(px + sz - rad, py);
+        ectx.quadraticCurveTo(px + sz, py, px + sz, py + rad);
+        ectx.lineTo(px + sz, py + sz - rad);
+        ectx.quadraticCurveTo(px + sz, py + sz, px + sz - rad, py + sz);
+        ectx.lineTo(px + rad, py + sz);
+        ectx.quadraticCurveTo(px, py + sz, px, py + sz - rad);
+        ectx.lineTo(px, py + rad);
+        ectx.quadraticCurveTo(px, py, px + rad, py);
+        ectx.closePath();
+        ectx.fill();
+      }
+
+      // Code label
+      if (showCode) {
+        ectx.fillStyle = shape === 'circle' ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.5)';
+        ectx.font = `bold ${cellSize * 0.3}px sans-serif`;
+        ectx.textAlign = 'center';
+        ectx.textBaseline = 'middle';
+        ectx.fillText(bead.code, cx, cy);
+      }
+    }
+  }
+
+  // Row/column numbers
+  ectx.fillStyle = bgMode === 'white' ? '#999' : 'rgba(255,255,255,0.4)';
+  ectx.font = `bold ${cellSize * 0.35}px sans-serif`;
+  ectx.textAlign = 'center';
+  ectx.textBaseline = 'middle';
+  for (let y = 0; y < gridH; y++) ectx.fillText(y + 1, ox - 15, oy + y * cellSize + cellSize / 2);
+  for (let x = 0; x < gridW; x++) ectx.fillText(x + 1, ox + x * cellSize + cellSize / 2, oy - 15);
+
+  // Legend
+  const lx = ox + gridW * cellSize + 30;
+  let ly = oy;
+  ectx.fillStyle = bgMode === 'white' ? '#333' : '#eee';
+  ectx.font = 'bold 14px sans-serif';
+  ectx.textAlign = 'left';
+  ectx.textBaseline = 'top';
+  ectx.fillText('颜色图例', lx, ly);
+  ly += 24;
+
+  const counts = {};
+  for (const row of grid) for (const bead of row) if (bead) {
+    if (!counts[bead.code]) counts[bead.code] = { ...bead, count: 0 };
+    counts[bead.code].count++;
+  }
+  const sorted = Object.values(counts).sort((a, b) => b.count - a.count);
+  for (const c of sorted) {
+    if (ly + 20 > h - pad) break;
+    ectx.fillStyle = c.hex;
+    ectx.beginPath();
+    ectx.arc(lx + 8, ly + 8, 6, 0, Math.PI * 2);
+    ectx.fill();
+    ectx.fillStyle = bgMode === 'white' ? '#333' : '#ccc';
+    ectx.font = '12px sans-serif';
+    ectx.fillText(`${c.code} ${c.name} ×${c.count}`, lx + 20, ly + 2);
+    ly += 18;
+  }
+
+  // Download
+  const link = document.createElement('a');
+  link.download = `拼豆图案_${gridW}x${gridH}.png`;
+  link.href = expCanvas.toDataURL('image/png');
+  link.click();
+  showToast('PNG 已导出');
+}
+
+function exportJSON() {
+  if (!state.grid) return showToast('请先生成图案');
+  const data = {
+    version: 1,
+    gridW: state.gridW,
+    gridH: state.gridH,
+    grid: state.grid.map(row => row.map(cell => cell ? cell.code : null)),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.download = `拼豆项目_${state.gridW}x${state.gridH}.json`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  showToast('项目已保存');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      state.gridW = data.gridW;
+      state.gridH = data.gridH;
+      state.grid = data.grid.map(row => row.map(code => code ? PALETTE_LAB.find(c => c.code === code) || null : null));
+      saveHistory();
+      $('emptyHint').style.display = 'none';
+      $('zoomInfo').style.display = 'block';
+      $('gridInfo').style.display = 'block';
+      centerGrid();
+      render();
+      updateLegend();
+      showToast('项目已加载');
+    } catch (err) {
+      showToast('加载失败：文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ============================================================
+// Toast
+// ============================================================
+function showToast(msg) {
+  const toast = $('toast');
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('visible'), 2000);
+}
+
+// ============================================================
+// Go!
+// ============================================================
+init();
+</script>
+</body>
+</html>
