@@ -35,7 +35,8 @@ export function medianFilter(grid, gridW, gridH) {
 // ============================================================
 // Floyd-Steinberg Dithering
 // ============================================================
-export function ditherGrid(gridW, gridH, data) {
+// strength: 0..1 scales diffused error; serpentine scan reduces worm artifacts
+export function ditherGrid(gridW, gridH, data, strength = 1, matcher = findNearestColor) {
   const grid = [];
   const errR = new Float32Array(gridW * gridH);
   const errG = new Float32Array(gridW * gridH);
@@ -48,23 +49,33 @@ export function ditherGrid(gridW, gridH, data) {
     }
 
   for (let y = 0; y < gridH; y++) {
-    const row = [];
-    for (let x = 0; x < gridW; x++) {
+    const row = new Array(gridW).fill(null);
+    const ltr = y % 2 === 0;
+    for (let step = 0; step < gridW; step++) {
+      const x = ltr ? step : gridW - 1 - step;
       const i = y * gridW + x;
-      if (data[i*4+3] < 128) { row.push(null); continue; }
+      if (data[i*4+3] < 128) continue;
 
       const r = Math.max(0, Math.min(255, Math.round(errR[i])));
       const g = Math.max(0, Math.min(255, Math.round(errG[i])));
       const b = Math.max(0, Math.min(255, Math.round(errB[i])));
-      const bead = findNearestColor(r, g, b);
-      row.push(bead);
+      const bead = matcher(r, g, b);
+      row[x] = bead;
 
-      const er = r - bead.rgb[0], eg = g - bead.rgb[1], eb = b - bead.rgb[2];
+      const er = (r - bead.rgb[0]) * strength;
+      const eg = (g - bead.rgb[1]) * strength;
+      const eb = (b - bead.rgb[2]) * strength;
+      const dx = ltr ? 1 : -1;
       const n = (xx,yy) => yy*gridW+xx;
-      if (x+1<gridW)            { errR[n(x+1,y)]+=er*7/16; errG[n(x+1,y)]+=eg*7/16; errB[n(x+1,y)]+=eb*7/16; }
-      if (x>0 && y+1<gridH)     { errR[n(x-1,y+1)]+=er*3/16; errG[n(x-1,y+1)]+=eg*3/16; errB[n(x-1,y+1)]+=eb*3/16; }
-      if (y+1<gridH)            { errR[n(x,y+1)]+=er*5/16; errG[n(x,y+1)]+=eg*5/16; errB[n(x,y+1)]+=eb*5/16; }
-      if (x+1<gridW && y+1<gridH){ errR[n(x+1,y+1)]+=er/16; errG[n(x+1,y+1)]+=eg/16; errB[n(x+1,y+1)]+=eb/16; }
+      const spread = (xx, yy, f) => {
+        if (xx < 0 || xx >= gridW || yy >= gridH) return;
+        const j = n(xx, yy);
+        errR[j] += er*f; errG[j] += eg*f; errB[j] += eb*f;
+      };
+      spread(x+dx, y,   7/16);
+      spread(x-dx, y+1, 3/16);
+      spread(x,    y+1, 5/16);
+      spread(x+dx, y+1, 1/16);
     }
     grid.push(row);
   }

@@ -24,6 +24,10 @@ function makeTestFile() {
     g.fillStyle = '#2196f3'; g.fillRect(20, 0, 20, 15);
     g.fillStyle = '#4caf50'; g.fillRect(0, 15, 20, 15);
     g.fillStyle = '#ffffff'; g.fillRect(20, 15, 20, 15);
+    const gr = g.createLinearGradient(0, 0, 40, 0);
+    gr.addColorStop(0, '#ff0000'); gr.addColorStop(0.25, '#ffff00');
+    gr.addColorStop(0.5, '#00cc66'); gr.addColorStop(0.75, '#3366ff'); gr.addColorStop(1, '#cc33cc');
+    g.fillStyle = gr; g.fillRect(0, 26, 40, 4);
     c.toBlob(b => res(new File([b], 'test.png', { type: 'image/png' })));
   });
 }
@@ -93,6 +97,28 @@ function waitFor(fn, timeout = 8000) {
     ok('empty available colors guarded', state.grid === gridBefore);
     document.querySelectorAll('.color-filter .chip').forEach(ch => { if (!ch.classList.contains('active')) ch.click(); });
     setOwnedCodes(null);
+
+    convertImage();
+    const fullColors = Object.keys(getColorCounts()).length;
+    ok('gradient gives >8 colors', fullColors > 8);
+    $('maxColors').value = '8';
+    convertImage();
+    ok('max colors limits to <=8', Object.keys(getColorCounts()).length <= 8);
+    $('maxColors').value = '0';
+
+    $('removeBg').checked = true;
+    $('bgTolerance').value = '30';
+    convertImage();
+    const beadsAfterBg = Object.values(getColorCounts()).reduce((s, c) => s + c.count, 0);
+    ok('bg removal drops beads', beadsAfterBg < state.gridW * state.gridH);
+
+    $('outlineMode').value = 'dark';
+    convertImage();
+    const beadsWithOutline = Object.values(getColorCounts()).reduce((s, c) => s + c.count, 0);
+    ok('outline adds beads', beadsWithOutline > beadsAfterBg);
+    $('outlineMode').value = 'none';
+    $('removeBg').checked = false;
+    convertImage();
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }

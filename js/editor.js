@@ -259,52 +259,6 @@ export function toggleEditMode() {
 // ============================================================
 // Color Picker
 // ============================================================
-function showColorPicker(px, py, gx, gy) {
-  state.editingCell = { x: gx, y: gy };
-  const popup = $('colorPicker');
-  popup.classList.remove('visible');
-
-  // Build picker grid
-  let html = '<div style="font-size:12px;color:var(--text2);margin-bottom:8px">选择新颜色 (点击格子右键切换编辑模式)</div>';
-  html += '<div class="color-picker-grid">';
-  for (const c of PALETTE_LAB) {
-    if (excludedFamilies.has(c.family)) continue;
-    const current = state.grid[gy][gx];
-    const isActive = current && current.code === c.code;
-    html += `<div class="swatch${isActive?' active':''}" style="background:${c.hex}" data-code="${c.code}" title="${c.name} (${c.code})"></div>`;
-  }
-  html += '</div>';
-  popup.innerHTML = html;
-
-  // Position
-  const areaRect = canvasArea.getBoundingClientRect();
-  const popupW = popup.offsetWidth || 290;
-  const popupH = Math.min(popup.scrollHeight || 380, 380);
-  let left = px + 12, top = py + 12;
-  if (left + popupW > areaRect.width - 10) left = px - popupW - 12;
-  if (top + popupH > areaRect.height - 10) top = areaRect.height - popupH - 10;
-  left = Math.max(10, left);
-  top = Math.max(10, top);
-  popup.style.left = left + 'px';
-  popup.style.top = top + 'px';
-  requestAnimationFrame(() => popup.classList.add('visible'));
-
-  // Click handler
-  popup.querySelectorAll('.swatch').forEach(sw => {
-    sw.addEventListener('click', () => {
-      const code = sw.dataset.code;
-      const newColor = PALETTE_BY_CODE.get(code);
-      if (newColor && state.editingCell) {
-        state.grid[state.editingCell.y][state.editingCell.x] = newColor;
-        setEditColor(newColor);
-        saveHistory();
-        render();
-        updateLegend();
-      }
-      hideColorPicker();
-    });
-  });
-}
 
 export function hideColorPicker() {
   $('colorPicker').classList.remove('visible');

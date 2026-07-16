@@ -1,5 +1,5 @@
 import { state, $, isTypingTarget } from './state.js';
-import { setupUpload, setupBoardSize, setupImageAdjustments, convertImage, loadImage } from './convert.js';
+import { setupUpload, setupBoardSize, setupImageAdjustments, convertImage, loadImage, scheduleConvert } from './convert.js';
 import { renderColorFilter, setupInfoTips, showToast } from './ui.js';
 import { PALETTES } from './palettes.js';
 import { setBrand, currentBrand } from './palette.js';
@@ -80,7 +80,10 @@ function applyBrand(brandId, userInitiated) {
   renderColorFilter();
   resetHistory();
   updateMyPaletteButton();
-  if (userInitiated && state.grid) showToast(`已切换到 ${PALETTES[brandId].label}，请重新生成图案`);
+  if (userInitiated && state.grid) {
+    showToast(`已切换到 ${PALETTES[brandId].label}，正在重新生成`);
+    scheduleConvert();
+  }
 }
 
 // ============================================================
@@ -100,9 +103,8 @@ function init() {
   setupLegendSearch();
   setupInfoTips();
   $('showNumbers').addEventListener('change', () => render());
-  $('enableDither').addEventListener('change', () => {
-    if (state.grid) { showToast('重新生成图案以应用抖动'); }
-  });
+  $('beadShape').addEventListener('change', () => render());
+  $('bgColor').addEventListener('change', () => render());
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 }

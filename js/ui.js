@@ -1,5 +1,6 @@
 import { $, excludedFamilies } from './state.js';
 import { ACTIVE_PALETTE, clearMatchCache } from './palette.js';
+import { scheduleConvert } from './convert.js';
 
 // ============================================================
 // Color Filter
@@ -23,6 +24,7 @@ export function renderColorFilter() {
       if (active) excludedFamilies.delete(f);
       else excludedFamilies.add(f);
       clearMatchCache(); // nearest-color memo depends on excluded families
+      scheduleConvert();
     });
     container.appendChild(chip);
   });

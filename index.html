@@ -134,6 +134,45 @@
         <input type="checkbox" id="enableDither" style="width:18px;height:18px;accent-color:var(--text);cursor:pointer">
         启用抖动（色彩过渡更自然）
       </label>
+      <label class="range-control" id="ditherStrengthRow" style="display:none">强度
+        <input type="range" id="ditherStrength" min="10" max="100" value="80">
+        <output id="ditherStrengthValue">80%</output>
+      </label>
+    </div>
+    <div>
+      <div class="section-title">颜色上限 <span class="info-tip" data-tip="限制图案最多使用的颜色数量，保留占比最大的颜色。颜色越少越省豆子、越好拼"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span></div>
+      <div class="form-group">
+        <select id="maxColors">
+          <option value="0" selected>不限</option>
+          <option value="8">最多 8 色</option>
+          <option value="12">最多 12 色</option>
+          <option value="16">最多 16 色</option>
+          <option value="24">最多 24 色</option>
+          <option value="32">最多 32 色</option>
+          <option value="48">最多 48 色</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">背景去除 <span class="info-tip" data-tip="从图片四角向内识别背景并去除，得到异形轮廓图案。适合白底/纯色底图片，容差越大去得越多"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span></div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text2);font-weight:500;padding:4px 0">
+        <input type="checkbox" id="removeBg" style="width:18px;height:18px;accent-color:var(--text);cursor:pointer">
+        去除纯色背景
+      </label>
+      <label class="range-control" id="bgToleranceRow" style="display:none">容差
+        <input type="range" id="bgTolerance" min="5" max="100" value="30">
+        <output id="bgToleranceValue">30</output>
+      </label>
+    </div>
+    <div>
+      <div class="section-title">描边</div>
+      <div class="form-group">
+        <select id="outlineMode">
+          <option value="none" selected>无</option>
+          <option value="dark">深色描边（沿轮廓外圈）</option>
+          <option value="light">浅色描边（沿轮廓外圈）</option>
+        </select>
+      </div>
     </div>
     <div>
       <div class="section-title">色板筛选 <span class="info-tip" data-tip="取消勾选不需要的色系，生成图案时将跳过这些颜色。例如：手头没有荧光色珠子，可关掉荧光色系"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span></div>

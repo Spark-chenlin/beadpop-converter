@@ -1,6 +1,7 @@
 import { $ } from './state.js';
 import { ACTIVE_PALETTE, ownedCodes, setOwnedCodes } from './palette.js';
 import { showToast } from './ui.js';
+import { scheduleConvert } from './convert.js';
 
 // ============================================================
 // 我的色库 — pick the colors you actually own; matching then
@@ -50,6 +51,7 @@ function done() {
   setOwnedCodes(useAll ? null : [...sel]);
   $('myPaletteModal').classList.remove('visible');
   updateMyPaletteButton();
+  scheduleConvert();
   showToast(useAll ? '我的色库：使用全部颜色' : `我的色库已保存（${sel.size} 色），重新生成图案生效`);
 }
 

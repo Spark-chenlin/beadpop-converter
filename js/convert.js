@@ -1,5 +1,6 @@
 import { state, $, canvasArea, clamp } from './state.js';
-import { findNearestColor, availableColorCount } from './palette.js';
+import { findNearestColor, availableColorCount, PALETTE_LAB, rgbToOklab } from './palette.js';
+import { resetHistory } from './history.js';
 import { ditherGrid, medianFilter } from './engine.js';
 import { render, centerGrid } from './render.js';
 import { updateLegend } from './legend.js';
@@ -26,10 +27,7 @@ export function setupImageAdjustments() {
     const updateOutput = () => {
       output.textContent = id === 'cropX' || id === 'cropY' ? input.value : `${input.value}%`;
     };
-    input.addEventListener('input', updateOutput);
-    input.addEventListener('change', () => {
-      if (state.originalImage) showToast('点击「生成拼豆图案」应用图片调整');
-    });
+    input.addEventListener('input', () => { updateOutput(); scheduleConvert(); });
     updateOutput();
   });
 
@@ -38,8 +36,39 @@ export function setupImageAdjustments() {
       $(id).value = ADJUSTMENT_DEFAULTS[id];
       $(`${id}Value`).textContent = id === 'cropX' || id === 'cropY' ? ADJUSTMENT_DEFAULTS[id] : `${ADJUSTMENT_DEFAULTS[id]}%`;
     });
-    if (state.originalImage) showToast('图片调整已重置，重新生成后生效');
+    scheduleConvert();
   });
+
+  // 转换参数控件：改动即实时重新生成
+  $('maxColors').addEventListener('change', scheduleConvert);
+  $('outlineMode').addEventListener('change', scheduleConvert);
+  $('enableDither').addEventListener('change', () => {
+    $('ditherStrengthRow').style.display = $('enableDither').checked ? 'grid' : 'none';
+    scheduleConvert();
+  });
+  $('ditherStrength').addEventListener('input', () => {
+    $('ditherStrengthValue').textContent = `${$('ditherStrength').value}%`;
+    scheduleConvert();
+  });
+  $('removeBg').addEventListener('change', () => {
+    $('bgToleranceRow').style.display = $('removeBg').checked ? 'grid' : 'none';
+    scheduleConvert();
+  });
+  $('bgTolerance').addEventListener('input', () => {
+    $('bgToleranceValue').textContent = $('bgTolerance').value;
+    scheduleConvert();
+  });
+}
+
+// ============================================================
+// Live preview: any parameter change re-converts (debounced).
+// Only runs after a pattern has been generated at least once.
+// ============================================================
+let convertTimer = null;
+export function scheduleConvert() {
+  if (!state.originalImage || !state.grid) return;
+  clearTimeout(convertTimer);
+  convertTimer = setTimeout(convertImage, 250);
 }
 
 export function getImageAdjustments() {
@@ -96,9 +125,10 @@ export function setupBoardSize() {
   sel.addEventListener('change', () => {
     const v = sel.value;
     $('customSizeRow').style.display = v === 'custom' ? 'flex' : 'none';
+    scheduleConvert();
   });
-  $('customW').addEventListener('change', () => { state.gridW = parseInt($('customW').value) || 58; });
-  $('customH').addEventListener('change', () => { state.gridH = parseInt($('customH').value) || 58; });
+  $('customW').addEventListener('change', () => { state.gridW = parseInt($('customW').value) || 58; scheduleConvert(); });
+  $('customH').addEventListener('change', () => { state.gridH = parseInt($('customH').value) || 58; scheduleConvert(); });
 }
 
 // Calculate grid size that preserves image aspect ratio
@@ -193,10 +223,42 @@ export function convertImage() {
   const imageData = tmpCtx.getImageData(0, 0, gridW, gridH);
   const data = imageData.data;
 
+  // Optional: flood background away from the four corners
+  if ($('removeBg').checked) removeBackground(data, gridW, gridH, parseInt($('bgTolerance').value, 10));
+
   // Build grid
+  const grid = buildGrid(gridW, gridH, data);
+
+  // Optional: outline around the shape (fills empty cells touching beads)
+  const outlineMode = $('outlineMode').value;
+  if (outlineMode !== 'none') applyOutline(grid, gridW, gridH, outlineMode);
+
+  const dimsChanged = !state.grid || state.grid.length !== gridH || state.grid[0].length !== gridW;
+  state.grid = grid;
+  resetHistory(); // regeneration starts a fresh edit history
+  saveHistory();
+  $('emptyHint').style.display = 'none';
+  $('zoomInfo').style.display = 'block';
+  $('gridInfo').style.display = 'block';
+
+  // Auto-fit zoom only when dimensions changed (live preview keeps the view)
+  if (dimsChanged) {
+    const areaRect = canvasArea.getBoundingClientRect();
+    const margin = 80;
+    state.zoom = Math.min((areaRect.width - margin) / gridW, (areaRect.height - margin) / gridH, 16);
+    state.zoom = Math.max(state.zoom, 0.5);
+    centerGrid();
+  }
+  render();
+  updateLegend();
+}
+
+function buildGrid(gridW, gridH, data) {
+  const strength = $('enableDither').checked ? parseInt($('ditherStrength').value, 10) / 100 : 0;
+  const matcher = buildMatcher(gridW, gridH, data);
   let grid;
-  if ($('enableDither').checked) {
-    grid = ditherGrid(gridW, gridH, data);
+  if (strength > 0) {
+    grid = ditherGrid(gridW, gridH, data, strength, matcher);
     grid = medianFilter(grid, gridW, gridH);
   } else {
     grid = [];
@@ -204,27 +266,85 @@ export function convertImage() {
       const row = [];
       for (let x = 0; x < gridW; x++) {
         const i = (y * gridW + x) * 4;
-        const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
-        if (a < 128) row.push(null);
-        else row.push(findNearestColor(r, g, b));
+        if (data[i+3] < 128) row.push(null);
+        else row.push(matcher(data[i], data[i+1], data[i+2]));
       }
       grid.push(row);
     }
   }
+  return grid;
+}
 
-  state.grid = grid;
-  saveHistory();
-  $('emptyHint').style.display = 'none';
-  $('zoomInfo').style.display = 'block';
-  $('gridInfo').style.display = 'block';
+// 颜色上限：先全色板匹配统计占比，保留最常用的 N 色，再限定重新匹配
+function buildMatcher(gridW, gridH, data) {
+  const maxColors = parseInt($('maxColors').value, 10);
+  if (!maxColors) return findNearestColor;
 
-  // Auto-fit zoom
-  const areaRect = canvasArea.getBoundingClientRect();
-  const margin = 80;
-  state.zoom = Math.min((areaRect.width - margin) / gridW, (areaRect.height - margin) / gridH, 16);
-  state.zoom = Math.max(state.zoom, 0.5);
-  centerGrid();
-  render();
-  updateLegend();
-  showToast(`已生成 ${gridW}×${gridH} 拼豆图案`);
+  const freq = new Map();
+  for (let i = 0; i < gridW * gridH * 4; i += 4) {
+    if (data[i+3] < 128) continue;
+    const bead = findNearestColor(data[i], data[i+1], data[i+2]);
+    freq.set(bead.code, (freq.get(bead.code) || 0) + 1);
+  }
+  const keep = new Set([...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, maxColors).map(e => e[0]));
+  const allowed = PALETTE_LAB.filter(c => keep.has(c.code));
+  const cache = new Map();
+  return (r, g, b) => {
+    const key = (r << 16) | (g << 8) | b;
+    let best = cache.get(key);
+    if (best !== undefined) return best;
+    const lab = rgbToOklab(r, g, b);
+    let bestDist = Infinity;
+    best = allowed[0];
+    for (const c of allowed) {
+      const dr = lab[0]-c.lab[0], dg = lab[1]-c.lab[1], db = lab[2]-c.lab[2];
+      const d = dr*dr + dg*dg + db*db;
+      if (d < bestDist) { bestDist = d; best = c; }
+    }
+    cache.set(key, best);
+    return best;
+  };
+}
+
+// 背景去除：从四角种子做容差泛洪，命中的像素置为透明
+function removeBackground(data, w, h, tolerance) {
+  const thr = tolerance * 4.42; // slider 5..100 → distance ~22..442 (max RGB distance)
+  const thr2 = thr * thr;
+  const visited = new Uint8Array(w * h);
+  const queue = [];
+  const seed = (x, y) => {
+    const i = (y * w + x) * 4;
+    if (data[i+3] < 128) return;
+    queue.push([x, y, data[i], data[i+1], data[i+2]]);
+  };
+  seed(0, 0); seed(w-1, 0); seed(0, h-1); seed(w-1, h-1);
+  while (queue.length) {
+    const [x, y, sr, sg, sb] = queue.pop();
+    if (x < 0 || x >= w || y < 0 || y >= h) continue;
+    const p = y * w + x;
+    if (visited[p]) continue;
+    const i = p * 4;
+    if (data[i+3] < 128) { visited[p] = 1; continue; }
+    const dr = data[i]-sr, dg = data[i+1]-sg, db = data[i+2]-sb;
+    if (dr*dr + dg*dg + db*db > thr2) continue;
+    visited[p] = 1;
+    data[i+3] = 0;
+    queue.push([x-1, y, sr, sg, sb], [x+1, y, sr, sg, sb], [x, y-1, sr, sg, sb], [x, y+1, sr, sg, sb]);
+  }
+}
+
+// 描边：空格子若与珠子相邻，填充描边色（外描边，不覆盖图案本体）
+function applyOutline(grid, w, h, mode) {
+  const bead = mode === 'light' ? findNearestColor(255, 255, 255) : findNearestColor(20, 20, 20);
+  if (!bead) return;
+  const edges = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (grid[y][x]) continue;
+      const touches = (y > 0 && grid[y-1][x]) || (y < h-1 && grid[y+1][x]) ||
+                      (x > 0 && grid[y][x-1]) || (x < w-1 && grid[y][x+1]);
+      if (touches) edges.push([x, y]);
+    }
+  }
+  for (const [x, y] of edges) grid[y][x] = bead;
 }

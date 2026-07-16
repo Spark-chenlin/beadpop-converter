@@ -38,3 +38,13 @@
 - [x] findNearestColor 增加 owned 过滤；convertImage 对"可用颜色为空"保护
 - [x] 验证：无头 Chrome 18/18 PASS（新增：色库限 2 色后生成只含该 2 色；全部筛空时生成被拦截）+ 弹窗截图目检
 - 阶段 1 完成，已推送部署。下一步：阶段 2（实时预览 / 限 N 色 / 抠图 / 抖动强度 / 描边）
+
+## 2026-07-16 阶段 2：转换质量与实时预览（完成）
+
+- [x] 实时预览管线：`scheduleConvert()` 250ms debounce，接入全部参数控件；convertImage 尺寸不变时保持视图、重置历史后存快照
+- [x] 新控件：抖动强度滑杆（勾选抖动后显示）、颜色上限下拉、背景去除+容差、描边下拉
+- [x] engine.js：ditherGrid 支持强度系数与 serpentine 扫描、可注入匹配器
+- [x] convert.js：buildMatcher（top-N 限色）、removeBackground（四角泛洪）、applyOutline（外描边）
+- [x] 死代码清理：showColorPicker 移除
+- [x] 验证：无头 Chrome 22/22 PASS + 截图目检；已推送部署
+- 决策记录：Web Worker 暂缓（当前规模毫秒级，阶段 3 大尺寸再评估）；抠图用四角自动识别而非点选（点选待编辑器改造）
