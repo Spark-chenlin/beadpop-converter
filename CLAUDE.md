@@ -14,7 +14,11 @@ ES modules require an HTTP server (file:// will not work):
 python -m http.server 8321
 ```
 
-Then open http://localhost:8321. No build step, no dependencies. Deployed via Cloudflare Pages (auto-deploy on push to GitHub).
+Then open http://localhost:8321. No build step, no dependencies.
+
+## Branching / Deploy
+
+Cloudflare Pages auto-deploys **production from `main` only**. Daily work happens on **`dev`** (pushes there create preview deployments, production untouched). Releasing = merge `dev` into `main` and push. Do not commit directly to `main`.
 
 ## Architecture
 
