@@ -1,12 +1,15 @@
 import { $, excludedFamilies } from './state.js';
-import { ARTKAL_PALETTE, clearMatchCache } from './palette.js';
+import { ACTIVE_PALETTE, clearMatchCache } from './palette.js';
 
 // ============================================================
 // Color Filter
+// Rebuilt on brand switch — chips derive from the active palette.
 // ============================================================
-export function setupColorFilter() {
-  const families = [...new Set(ARTKAL_PALETTE.map(c => c.family))];
+export function renderColorFilter() {
+  const families = [...new Set(ACTIVE_PALETTE.map(c => c.family))];
   const container = $('colorFilter');
+  container.innerHTML = '';
+  excludedFamilies.clear();
   families.forEach(f => {
     const chip = document.createElement('button');
     chip.type = 'button';

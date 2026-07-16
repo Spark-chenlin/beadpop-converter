@@ -37,6 +37,13 @@ export function redo() {
   restoreSnapshot(state.history[state.historyIndex]);
 }
 
+// Clears the stack (e.g. after brand switch — old snapshots hold foreign codes)
+export function resetHistory() {
+  state.history = [];
+  state.historyIndex = -1;
+  updateHistoryButtons();
+}
+
 function updateHistoryButtons() {
   $('btnUndo').disabled = state.historyIndex <= 0;
   $('btnRedo').disabled = state.historyIndex >= state.history.length - 1;

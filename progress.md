@@ -21,3 +21,14 @@
 ### 备注
 - `showColorPicker()`（editor.js）疑似无调用方（旧交互遗留），阶段 0 不动，阶段 2 编辑器改造时确认删除。
 - 运行方式变更：需要 http 服务，file:// 直开不再可用。
+
+## 2026-07-16 阶段 1：色板重建（大部分完成）
+
+- [x] `tools/build_palettes.py`：拉取 beadcolors mard.csv/artkal_s.csv + Zippland 五品牌映射，交叉验证 290/291 hex 一致，HLS 算法归类色系，生成 `js/palettes.js`（6 个品牌色板）
+- [x] `palette.js` 重写：`setBrand()` 品牌切换（live bindings，全模块自动生效）、localStorage 持久化、切换即清匹配缓存
+- [x] UI：左栏新增"拼豆品牌"下拉；色系筛选 chips 改为随品牌重建（`renderColorFilter`）
+- [x] 项目 JSON version 2（+brand 字段），importJSON 跨品牌自动切换（beadpop:brand-changed 事件同步 UI），v1 友好拒绝
+- [x] 图例：色名=色号时不再重复显示两行
+- [x] 验证：无头 Chrome 16/16 PASS + 截图目检（咪小窝数字色号/色系分组正确）
+- [ ] 待做：自定义色板"我有的颜色"（覆盖套装筛选需求；套装成员无机器可读数据源）
+- 注意：色号与实物的最终校准需拿真实色卡抽查（屏幕色仅供参考）

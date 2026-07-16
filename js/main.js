@@ -1,6 +1,9 @@
 import { state, $, isTypingTarget } from './state.js';
 import { setupUpload, setupBoardSize, setupImageAdjustments, convertImage, loadImage } from './convert.js';
-import { setupColorFilter, setupInfoTips, showToast } from './ui.js';
+import { renderColorFilter, setupInfoTips, showToast } from './ui.js';
+import { PALETTES } from './palettes.js';
+import { setBrand, currentBrand } from './palette.js';
+import { resetHistory } from './history.js';
 import { setupCanvasInteraction, setupEditToolbar, toggleEditMode, updateEditToolbar, hideColorPicker } from './editor.js';
 import { setupStepGuide, enterStepMode, exitStepMode } from './guide.js';
 import { setupLegendSearch } from './legend.js';
@@ -53,13 +56,39 @@ function setupToolbar() {
 }
 
 // ============================================================
+// Brand Selector
+// ============================================================
+function setupBrandSelect() {
+  const sel = $('brandSelect');
+  sel.innerHTML = Object.entries(PALETTES)
+    .map(([id, p]) => `<option value="${id}">${p.label}（${p.colors.length}色）</option>`)
+    .join('');
+  sel.value = currentBrand;
+  sel.addEventListener('change', () => applyBrand(sel.value, true));
+  // importJSON may switch brand — keep the select and chips in sync
+  document.addEventListener('beadpop:brand-changed', () => {
+    sel.value = currentBrand;
+    renderColorFilter();
+    resetHistory();
+  });
+}
+
+function applyBrand(brandId, userInitiated) {
+  setBrand(brandId);
+  renderColorFilter();
+  resetHistory();
+  if (userInitiated && state.grid) showToast(`已切换到 ${PALETTES[brandId].label}，请重新生成图案`);
+}
+
+// ============================================================
 // Initialize
 // ============================================================
 function init() {
   setupUpload();
   setupBoardSize();
   setupImageAdjustments();
-  setupColorFilter();
+  setupBrandSelect();
+  renderColorFilter();
   setupCanvasInteraction();
   setupToolbar();
   setupEditToolbar();

@@ -10,6 +10,7 @@ import { loadImage, convertImage } from './js/convert.js';
 import { saveHistory, undo, redo } from './js/history.js';
 import { getColorCounts } from './js/legend.js';
 import { enterStepMode, exitStepMode, getStepHighlightedCells } from './js/guide.js';
+import { PALETTE_BY_CODE, currentBrand } from './js/palette.js';
 
 const results = [];
 const ok = (name, cond) => results.push((cond ? 'PASS' : 'FAIL') + ' ' + name);
@@ -70,6 +71,14 @@ function waitFor(fn, timeout = 8000) {
     convertImage();
     ok('dither convert ok', !!state.grid && state.grid.length === state.gridH);
     $('enableDither').checked = false;
+
+    ok('default brand is mard', currentBrand === 'mard');
+    ok('mard code format', /^[A-Z]\d+$/.test(state.grid[2][2].code));
+    $('brandSelect').value = 'mixiaowo';
+    $('brandSelect').dispatchEvent(new Event('change'));
+    convertImage();
+    ok('brand switch convert ok', !!state.grid && PALETTE_BY_CODE.has(state.grid[2][2].code));
+    ok('mixiaowo codes numeric', /^\d+$/.test(state.grid[2][2].code));
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }
@@ -84,6 +93,5 @@ function waitFor(fn, timeout = 8000) {
 src = open('index.html', encoding='utf-8').read()
 marker = '<script type="module" src="js/main.js"></script>'
 assert marker in src
-open('test-run.html', 'w', encoding='utf-8').write(src.replace(marker, marker + '
-' + TEST_BLOCK))
+open('test-run.html', 'w', encoding='utf-8').write(src.replace(marker, marker + chr(10) + TEST_BLOCK))
 print('test-run.html regenerated')

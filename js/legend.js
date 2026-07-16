@@ -42,7 +42,7 @@ export function updateLegend() {
         <div class="legend-swatch" style="background:${c.hex}"></div>
         <div class="legend-item-info">
           <div class="legend-item-name">${c.name}</div>
-          <div class="legend-item-code">${c.code}</div>
+          ${c.name !== c.code ? `<div class="legend-item-code">${c.code}</div>` : ''}
         </div>
         <div class="legend-item-count">${c.count}</div>
       </div>`;

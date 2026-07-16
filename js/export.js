@@ -1,5 +1,6 @@
 import { state, $ } from './state.js';
-import { PALETTE_BY_CODE } from './palette.js';
+import { PALETTE_BY_CODE, currentBrand, setBrand } from './palette.js';
+import { PALETTES } from './palettes.js';
 import { getColorCounts, updateLegend } from './legend.js';
 import { saveHistory } from './history.js';
 import { render, centerGrid } from './render.js';
@@ -159,7 +160,8 @@ export function exportPNG() {
 export function exportJSON() {
   if (!state.grid) return showToast('请先生成图案');
   const data = {
-    version: 1,
+    version: 2,
+    brand: currentBrand,
     gridW: state.gridW,
     gridH: state.gridH,
     adjustments: getImageAdjustments(),
@@ -182,12 +184,21 @@ export function importJSON(e) {
       const data = JSON.parse(ev.target.result);
       // Validate structure before touching state
       const w = data.gridW, h = data.gridH;
-      if (data.version !== 1 ||
+      if (data.version === 1) {
+        showToast('旧版本项目文件已不兼容，请重新生成图案');
+        return;
+      }
+      if (data.version !== 2 || !PALETTES[data.brand] ||
           !Number.isInteger(w) || w < 1 || w > 512 ||
           !Number.isInteger(h) || h < 1 || h > 512 ||
           !Array.isArray(data.grid) || data.grid.length !== h ||
           data.grid.some(row => !Array.isArray(row) || row.length !== w)) {
         throw new Error('invalid project file');
+      }
+      if (data.brand !== currentBrand) {
+        setBrand(data.brand);
+        // main.js listener syncs the brand select, filter chips and history
+        document.dispatchEvent(new Event('beadpop:brand-changed'));
       }
       state.gridW = w;
       state.gridH = h;
