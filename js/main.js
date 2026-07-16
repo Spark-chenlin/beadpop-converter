@@ -1,0 +1,80 @@
+import { state, $, isTypingTarget } from './state.js';
+import { setupUpload, setupBoardSize, setupImageAdjustments, convertImage, loadImage } from './convert.js';
+import { setupColorFilter, setupInfoTips, showToast } from './ui.js';
+import { setupCanvasInteraction, setupEditToolbar, toggleEditMode, updateEditToolbar, hideColorPicker } from './editor.js';
+import { setupStepGuide, enterStepMode, exitStepMode } from './guide.js';
+import { setupLegendSearch } from './legend.js';
+import { undo, redo } from './history.js';
+import { exportPNG, exportJSON, importJSON } from './export.js';
+import { render, resizeCanvas } from './render.js';
+
+// ============================================================
+// Toolbar
+// ============================================================
+function setupToolbar() {
+  $('btnUndo').addEventListener('click', undo);
+  $('btnRedo').addEventListener('click', redo);
+  $('btnStepGuide').addEventListener('click', () => {
+    if (state.stepMode) exitStepMode();
+    else enterStepMode('row');
+  });
+  $('btnToggleEdit').addEventListener('click', toggleEditMode);
+  $('btnExportPNG').addEventListener('click', () => {
+    if (!state.grid) return showToast('请先生成图案');
+    $('exportModal').classList.add('visible');
+  });
+  $('exportCancel').addEventListener('click', () => $('exportModal').classList.remove('visible'));
+  $('exportConfirm').addEventListener('click', () => {
+    $('exportModal').classList.remove('visible');
+    exportPNG();
+  });
+  $('btnExportJSON').addEventListener('click', exportJSON);
+  $('btnImportJSON').addEventListener('click', () => $('jsonInput').click());
+  $('jsonInput').addEventListener('change', importJSON);
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (isTypingTarget(e.target)) return;
+    if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undo(); }
+    if (e.ctrlKey && e.key === 'y') { e.preventDefault(); redo(); }
+    if (e.key === 'e') toggleEditMode();
+    if (e.key === 'Escape') { hideColorPicker(); if (state.stepMode) exitStepMode(); }
+    // Edit tool shortcuts (only when editing)
+    if (state.editing && !e.ctrlKey) {
+      if (e.key === 'b') { state.editTool = 'pencil'; updateEditToolbar(); }
+      if (e.key === 'x') { state.editTool = 'eraser'; updateEditToolbar(); }
+      if (e.key === 'g') { state.editTool = 'fill'; updateEditToolbar(); }
+      if (e.key === 'i') { state.editTool = 'eyedropper'; updateEditToolbar(); }
+      if (e.key === 'l') { state.editTool = 'line'; updateEditToolbar(); }
+      if (e.key === 'r') { state.editTool = 'rect'; updateEditToolbar(); }
+    }
+  });
+}
+
+// ============================================================
+// Initialize
+// ============================================================
+function init() {
+  setupUpload();
+  setupBoardSize();
+  setupImageAdjustments();
+  setupColorFilter();
+  setupCanvasInteraction();
+  setupToolbar();
+  setupEditToolbar();
+  setupStepGuide();
+  setupLegendSearch();
+  setupInfoTips();
+  $('showNumbers').addEventListener('change', () => render());
+  $('enableDither').addEventListener('change', () => {
+    if (state.grid) { showToast('重新生成图案以应用抖动'); }
+  });
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+}
+
+init();
+
+// Debug/testing hook (used by automated checks; harmless in production)
+window.__beadpop = { state, convertImage, loadImage, render };

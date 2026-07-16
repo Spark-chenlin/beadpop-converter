@@ -4,47 +4,53 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-BeadPop (拼豆风格转换器) — a single-file perler bead pattern converter. Converts uploaded images into Artkal S Series (2.6mm mini beads) patterns using OKLab color matching. UI is entirely in Chinese.
+BeadPop (拼豆风格转换器) — a perler bead pattern converter. Converts uploaded images into 2.6mm mini-bead patterns using OKLab color matching. UI is entirely in Chinese. Being upgraded into a full "拼豆工作台" (see `task_plan.md` for the staged roadmap; `progress.md` for live status).
 
 ## Running
 
-Open `index.html` directly in a browser. No build step, no dependencies, no server required.
+ES modules require an HTTP server (file:// will not work):
+
+```
+python -m http.server 8321
+```
+
+Then open http://localhost:8321. No build step, no dependencies. Deployed via Cloudflare Pages (auto-deploy on push to GitHub).
 
 ## Architecture
 
-Everything lives in one file: `index.html` (~2000 lines).
+Static site, no framework, no bundler. `index.html` (markup) + `css/main.css` + ES modules under `js/`:
 
-- **CSS (lines ~9–830):** Y2K/pop-art aesthetic, three-column layout (controls | canvas | color legend), step guide bar at bottom, CSS animations.
-- **HTML (lines ~830–835):** Upload zone, board size selector, color family filter chips, canvas workspace, searchable color legend sidebar, step-by-step guide.
-- **JavaScript (lines ~836–2016):** All application logic in a single script block.
-
-### Key JS Components
-
-- **Artkal S Series Palette** — ~110 colors organized by family (white/black, gray, red, orange, yellow, green, blue, purple, pink, brown, skin, fluorescent, metallic). Stored as a flat array of `{code, name, hex, family}` objects.
-- **OKLab color matching** — `findNearestColor()` uses Euclidean distance in OKLab perceptual color space (sRGB → linear → LMS → OKLab transforms). Supports excluding color families.
-- **Image conversion pipeline** — `convertImage()`: center-crop → resize to grid → sample pixels → optional Floyd-Steinberg dithering (`ditherGrid()`) → median filter post-processing (`medianFilter()`).
-- **Canvas rendering** — `render()` draws the interactive bead grid with zoom (mouse wheel), pan (drag), bead editing (click), and color picker popup.
-- **Step guide** — Two modes: "by row" (highlights one row) and "by color" (highlights all beads of one color).
-- **Undo/redo** — History stack via `saveHistory()`.
-- **Export** — PNG (`exportPNG()`), JSON save/load (`exportJSON()`/`importJSON()`).
-
-### Key Functions
-
-| Function | Purpose |
+| Module | Contents |
 |---|---|
-| `init()` | Sets up all event listeners |
-| `convertImage()` | Main image-to-bead conversion pipeline |
-| `ditherGrid()` | Floyd-Steinberg dithering |
-| `medianFilter()` | Post-processing to clean isolated beads |
-| `findNearestColor()` | OKLab-based nearest color match |
-| `render()` | Canvas drawing |
-| `exportPNG()` | Render grid + legend to PNG download |
-| `exportJSON()` / `importJSON()` | Save/load project state |
+| `js/main.js` | Entry point: `init()`, toolbar wiring, keyboard shortcuts, `window.__beadpop` debug hook |
+| `js/state.js` | Shared mutable `state`, `excludedFamilies`, DOM refs (`$`, `canvas`, `ctx`, `canvasArea`), helpers. Imports nothing — base of the dependency graph |
+| `js/palette.js` | Bead palette data, sRGB→OKLab conversion, `PALETTE_LAB`, `PALETTE_BY_CODE` map, memoized `findNearestColor()` (+ `clearMatchCache()`) |
+| `js/engine.js` | `ditherGrid()` (Floyd-Steinberg), `medianFilter()` |
+| `js/convert.js` | Upload, board-size/resolution logic, image adjustments, `convertImage()` pipeline |
+| `js/render.js` | `render()`, `resizeCanvas()`, `centerGrid()` |
+| `js/editor.js` | Canvas interaction (zoom/pan/touch), edit tools (pencil/eraser/fill/eyedropper/line/rect), color picker popup |
+| `js/history.js` | Undo/redo — snapshots store color **codes**, restored via `PALETTE_BY_CODE` |
+| `js/legend.js` | Color legend sidebar, material summary, `getColorCounts()` |
+| `js/guide.js` | Step guide (by-row / by-color highlighting) |
+| `js/export.js` | `exportPNG()`, `exportJSON()`/`importJSON()` (with structure validation) |
+| `js/ui.js` | `showToast()`, color family filter chips, info tooltips |
+
+Circular imports (editor↔legend, render↔guide) are intentional and safe: modules only contain function declarations at top level (plus a few event-listener registrations), so bindings resolve at call time.
+
+### Conversion pipeline
+
+`convertImage()`: center-crop → apply adjustments (crop offset/scale/brightness/contrast/saturation via canvas filter) → resize to grid → sample pixels → `findNearestColor()` per pixel (or `ditherGrid()` + `medianFilter()` when dithering enabled).
 
 ## Modifying the Bead Palette
 
-Color data is in the `PALETTE` array (~line 850). Each entry: `{code, name, hex, family}`. Adding/removing colors requires updating both the array and the corresponding CSS filter chips in the HTML.
+Color data is the `ARTKAL_PALETTE` array in `js/palette.js`. Each entry: `{code, name, hex, family}`. Family filter chips are generated from the data at runtime.
+
+⚠️ Known issue (task_plan.md 阶段1): current palette values are placeholder data, scheduled for replacement with real community-measured multi-brand palettes (MARD/COCO/漫漫/盼盼/咪小窝/Artkal S from maxcleme/beadcolors + Zippland/perler-beads mapping).
 
 ## Color Science
 
-The OKLab conversion chain is: sRGB (0–255) → linear RGB → LMS (cube root) → OKLab. Color distance is Euclidean in OKLab space. This is critical for perceptually accurate bead matching — don't replace with naive RGB distance.
+The OKLab conversion chain is: sRGB (0–255) → linear RGB → LMS (cube root) → OKLab. Color distance is Euclidean in OKLab space. This is critical for perceptually accurate bead matching — don't replace with naive RGB distance. `findNearestColor()` results are memoized; any change that affects matching (palette, excluded families) must call `clearMatchCache()`.
+
+## Testing hook
+
+`window.__beadpop = { state, convertImage, loadImage, render }` is exposed for browser-automation checks.

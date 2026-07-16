@@ -9,3 +9,7 @@ npm-debug.log*
 # OS / editor
 .DS_Store
 Thumbs.db
+test-run.html
+shot_*.png
+dom_out.txt
+console_out.txt
