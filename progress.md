@@ -48,3 +48,10 @@
 - [x] 死代码清理：showColorPicker 移除
 - [x] 验证：无头 Chrome 22/22 PASS + 截图目检；已推送部署
 - 决策记录：Web Worker 暂缓（当前规模毫秒级，阶段 3 大尺寸再评估）；抠图用四角自动识别而非点选（点选待编辑器改造）
+
+## 2026-07-16 阶段 3 部分：自动保存（完成）
+
+- [x] js/autosave.js：saveHistory 触发 debounce 800ms 存 localStorage（brand+尺寸+网格码+调整参数）；init 时 tryRestore 恢复并提示；结构校验后才写 state
+- [x] 验证：无头 Chrome 23/23 PASS（含保存→清空→恢复断言）
+- 决策：用 localStorage 单槽位替代 IndexedDB（数据量 ~120KB，够用且简单）；多项目列表留在阶段 3 剩余部分
+- 阶段 3 剩余：底板规格设置（50×50 默认）+ 分板视图 + 尺寸上限 400 + 渲染性能

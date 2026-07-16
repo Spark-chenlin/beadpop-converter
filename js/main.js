@@ -11,6 +11,7 @@ import { setupLegendSearch } from './legend.js';
 import { undo, redo } from './history.js';
 import { exportPNG, exportJSON, importJSON } from './export.js';
 import { render, resizeCanvas } from './render.js';
+import { tryRestore } from './autosave.js';
 
 // ============================================================
 // Toolbar
@@ -107,6 +108,7 @@ function init() {
   $('bgColor').addEventListener('change', () => render());
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
+  tryRestore();
 }
 
 init();

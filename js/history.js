@@ -2,6 +2,7 @@ import { state, $ } from './state.js';
 import { PALETTE_BY_CODE } from './palette.js';
 import { render } from './render.js';
 import { updateLegend } from './legend.js';
+import { scheduleAutosave } from './autosave.js';
 
 // ============================================================
 // History (Undo/Redo)
@@ -16,6 +17,7 @@ export function saveHistory() {
   if (state.history.length > 50) state.history.shift();
   state.historyIndex = state.history.length - 1;
   updateHistoryButtons();
+  scheduleAutosave();
 }
 
 function restoreSnapshot(snapshot) {

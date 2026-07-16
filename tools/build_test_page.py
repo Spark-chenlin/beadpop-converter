@@ -11,6 +11,7 @@ import { saveHistory, undo, redo } from './js/history.js';
 import { getColorCounts } from './js/legend.js';
 import { enterStepMode, exitStepMode, getStepHighlightedCells } from './js/guide.js';
 import { PALETTE_BY_CODE, currentBrand, setOwnedCodes } from './js/palette.js';
+import { saveNow, tryRestore } from './js/autosave.js';
 
 const results = [];
 const ok = (name, cond) => results.push((cond ? 'PASS' : 'FAIL') + ' ' + name);
@@ -119,6 +120,13 @@ function waitFor(fn, timeout = 8000) {
     $('outlineMode').value = 'none';
     $('removeBg').checked = false;
     convertImage();
+
+    saveNow();
+    const savedCode = state.grid[2][2].code;
+    state.grid = null;
+    const restored = tryRestore();
+    ok('autosave restores grid', restored && !!state.grid && state.grid[2][2].code === savedCode && state.gridW === 29);
+    localStorage.removeItem('beadpop.autosave');
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }
