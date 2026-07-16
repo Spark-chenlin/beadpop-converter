@@ -46,6 +46,27 @@ export let PALETTE_BY_CODE = new Map();
 const matchCache = new Map();
 export function clearMatchCache() { matchCache.clear(); }
 
+// "我的色库": Set of owned codes for the current brand, or null = use all
+export let ownedCodes = null;
+function loadOwned(brandId) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('beadpop.owned.' + brandId));
+    ownedCodes = Array.isArray(arr) && arr.length ? new Set(arr) : null;
+  } catch (e) { ownedCodes = null; }
+}
+export function setOwnedCodes(codes) {
+  ownedCodes = codes && codes.length ? new Set(codes) : null;
+  try {
+    if (ownedCodes) localStorage.setItem('beadpop.owned.' + currentBrand, JSON.stringify([...ownedCodes]));
+    else localStorage.removeItem('beadpop.owned.' + currentBrand);
+  } catch (e) { /* private mode */ }
+  clearMatchCache();
+}
+export function availableColorCount() {
+  return PALETTE_LAB.reduce((n, c) =>
+    n + (!excludedFamilies.has(c.family) && (!ownedCodes || ownedCodes.has(c.code)) ? 1 : 0), 0);
+}
+
 export function setBrand(brandId) {
   if (!PALETTES[brandId]) brandId = DEFAULT_BRAND;
   currentBrand = brandId;
@@ -55,6 +76,7 @@ export function setBrand(brandId) {
     return { ...c, lab: rgbToOklab(r,g,b), rgb: [r,g,b] };
   });
   PALETTE_BY_CODE = new Map(PALETTE_LAB.map(c => [c.code, c]));
+  loadOwned(brandId);
   clearMatchCache();
   try { localStorage.setItem('beadpop.brand', brandId); } catch (e) { /* private mode */ }
 }
@@ -75,6 +97,7 @@ export function findNearestColor(r, g, b) {
   let best = null, bestDist = Infinity;
   for (const c of PALETTE_LAB) {
     if (excludedFamilies.has(c.family)) continue;
+    if (ownedCodes && !ownedCodes.has(c.code)) continue;
     const dr = lab[0]-c.lab[0], dg = lab[1]-c.lab[1], db = lab[2]-c.lab[2];
     const d = dr*dr + dg*dg + db*db;
     if (d < bestDist) { bestDist = d; best = c; }

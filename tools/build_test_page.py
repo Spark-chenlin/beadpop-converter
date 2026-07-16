@@ -10,7 +10,7 @@ import { loadImage, convertImage } from './js/convert.js';
 import { saveHistory, undo, redo } from './js/history.js';
 import { getColorCounts } from './js/legend.js';
 import { enterStepMode, exitStepMode, getStepHighlightedCells } from './js/guide.js';
-import { PALETTE_BY_CODE, currentBrand } from './js/palette.js';
+import { PALETTE_BY_CODE, currentBrand, setOwnedCodes } from './js/palette.js';
 
 const results = [];
 const ok = (name, cond) => results.push((cond ? 'PASS' : 'FAIL') + ' ' + name);
@@ -79,6 +79,20 @@ function waitFor(fn, timeout = 8000) {
     convertImage();
     ok('brand switch convert ok', !!state.grid && PALETTE_BY_CODE.has(state.grid[2][2].code));
     ok('mixiaowo codes numeric', /^\d+$/.test(state.grid[2][2].code));
+
+    const keep = [state.grid[2][2].code, state.grid[2][20].code];
+    setOwnedCodes(keep);
+    convertImage();
+    const usedCodes = Object.keys(getColorCounts());
+    ok('owned filter restricts colors', usedCodes.length <= 2 && usedCodes.every(c => keep.includes(c)));
+    setOwnedCodes(null);
+    setOwnedCodes(['1']);
+    document.querySelectorAll('.color-filter .chip').forEach(ch => { if (ch.classList.contains('active')) ch.click(); });
+    const gridBefore = state.grid;
+    convertImage();
+    ok('empty available colors guarded', state.grid === gridBefore);
+    document.querySelectorAll('.color-filter .chip').forEach(ch => { if (!ch.classList.contains('active')) ch.click(); });
+    setOwnedCodes(null);
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }

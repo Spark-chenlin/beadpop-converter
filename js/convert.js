@@ -1,5 +1,5 @@
 import { state, $, canvasArea, clamp } from './state.js';
-import { findNearestColor } from './palette.js';
+import { findNearestColor, availableColorCount } from './palette.js';
 import { ditherGrid, medianFilter } from './engine.js';
 import { render, centerGrid } from './render.js';
 import { updateLegend } from './legend.js';
@@ -124,6 +124,10 @@ $('btnConvert').addEventListener('click', convertImage);
 
 export function convertImage() {
   if (!state.originalImage) return;
+  if (availableColorCount() === 0) {
+    showToast('可用颜色为空：请检查色系筛选或我的色库');
+    return;
+  }
 
   const img = state.originalImage;
   const imgW = img.naturalWidth || img.width;

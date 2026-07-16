@@ -4,6 +4,7 @@ import { renderColorFilter, setupInfoTips, showToast } from './ui.js';
 import { PALETTES } from './palettes.js';
 import { setBrand, currentBrand } from './palette.js';
 import { resetHistory } from './history.js';
+import { setupMyPalette, updateMyPaletteButton } from './mypalette.js';
 import { setupCanvasInteraction, setupEditToolbar, toggleEditMode, updateEditToolbar, hideColorPicker } from './editor.js';
 import { setupStepGuide, enterStepMode, exitStepMode } from './guide.js';
 import { setupLegendSearch } from './legend.js';
@@ -70,6 +71,7 @@ function setupBrandSelect() {
     sel.value = currentBrand;
     renderColorFilter();
     resetHistory();
+    updateMyPaletteButton();
   });
 }
 
@@ -77,6 +79,7 @@ function applyBrand(brandId, userInitiated) {
   setBrand(brandId);
   renderColorFilter();
   resetHistory();
+  updateMyPaletteButton();
   if (userInitiated && state.grid) showToast(`已切换到 ${PALETTES[brandId].label}，请重新生成图案`);
 }
 
@@ -88,6 +91,7 @@ function init() {
   setupBoardSize();
   setupImageAdjustments();
   setupBrandSelect();
+  setupMyPalette();
   renderColorFilter();
   setupCanvasInteraction();
   setupToolbar();

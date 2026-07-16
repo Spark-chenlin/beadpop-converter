@@ -1045,5 +1045,17 @@ body::after {
   }
 }
 
+/* ── My Palette Modal ─────────────── */
+.mp-swatch {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 2px solid rgba(36,33,29,.15);
+  opacity: .22;
+  transition: var(--transition-fast);
+}
+.mp-swatch:hover { transform: scale(1.1); }
+.mp-swatch.on { opacity: 1; border-color: rgba(36,33,29,.55); }
+
 /* ── Selection ────────────────────── */
 ::selection { background: var(--pink-light); color: var(--stroke); }
