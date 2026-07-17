@@ -314,9 +314,15 @@
     <button class="btn active" data-mode="row">按行</button>
     <button class="btn" data-mode="color">按颜色</button>
   </div>
+  <select id="stepColorSort" style="padding:6px 10px;font-size:12px;font-family:inherit;font-weight:600;border:1px solid var(--stroke);border-radius:var(--radius-btn);background:#FFFDF8;color:var(--text);cursor:pointer;display:none">
+    <option value="count" selected>数量 多→少</option>
+    <option value="light">明度 深→浅</option>
+  </select>
+  <button class="btn" id="stepMarkDone">标记当前完成</button>
   <div class="step-progress">
     <span class="label" id="stepLabel">第 1 / 58 行</span>
     <div class="bar"><div class="fill" id="stepFill" style="width:0%"></div></div>
+    <span class="label" id="stepDonePct" style="color:var(--text2)"></span>
   </div>
   <div class="step-highlight-info" id="stepHighlightInfo"></div>
   <div class="step-nav">

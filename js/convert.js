@@ -1,4 +1,4 @@
-import { state, $, canvasArea, clamp } from './state.js';
+import { state, $, canvasArea, clamp, doneCells } from './state.js';
 import { findNearestColor, availableColorCount, PALETTE_LAB, rgbToOklab } from './palette.js';
 import { resetHistory } from './history.js';
 import { ditherGrid, medianFilter } from './engine.js';
@@ -234,6 +234,7 @@ export function convertImage() {
   if (outlineMode !== 'none') applyOutline(grid, gridW, gridH, outlineMode);
 
   const dimsChanged = !state.grid || state.grid.length !== gridH || state.grid[0].length !== gridW;
+  if (dimsChanged) doneCells.clear(); // 尺寸变了，拼装进度失效；参数微调则保留
   state.grid = grid;
   resetHistory(); // regeneration starts a fresh edit history
   saveHistory();

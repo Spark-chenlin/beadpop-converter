@@ -5,7 +5,7 @@ Run:    chrome --headless=new --virtual-time-budget=15000 --dump-dom http://127.
 Pass criteria: <title> becomes TESTS-PASS
 """
 TEST_BLOCK = r"""<script type="module">
-import { state, $ } from './js/state.js';
+import { state, $, doneCells } from './js/state.js';
 import { loadImage, convertImage } from './js/convert.js';
 import { saveHistory, undo, redo } from './js/history.js';
 import { getColorCounts } from './js/legend.js';
@@ -127,6 +127,26 @@ function waitFor(fn, timeout = 8000) {
     const restored = tryRestore();
     ok('autosave restores grid', restored && !!state.grid && state.grid[2][2].code === savedCode && state.gridW === 29);
     localStorage.removeItem('beadpop.autosave');
+
+    enterStepMode('row');
+    ok('row segments format', $('stepHighlightInfo').textContent.includes('×'));
+    const row0Beads = state.grid[0].filter(Boolean).length;
+    $('stepMarkDone').click();
+    ok('mark current done', doneCells.size === row0Beads && state.stepIndex === 1);
+    ok('done pct shown', $('stepDonePct').textContent.includes('已拼'));
+    document.querySelector('#stepBar [data-mode="color"]').click();
+    ok('color mode remaining label', $('stepLabel').textContent.includes('剩'));
+    $('stepColorSort').value = 'light';
+    $('stepColorSort').dispatchEvent(new Event('change'));
+    ok('light sort works', $('stepLabel').textContent.length > 0);
+    $('stepColorSort').value = 'count';
+    saveNow();
+    doneCells.clear();
+    tryRestore();
+    ok('done cells persisted', doneCells.size === row0Beads);
+    localStorage.removeItem('beadpop.autosave');
+    exitStepMode();
+    doneCells.clear();
 
     $('boardSpec').value = '2.6-25';
     $('boardSpec').dispatchEvent(new Event('change'));

@@ -65,3 +65,12 @@
 - [x] 验证：无头 Chrome 26/26 PASS + 截图目检
 - 决策：多项目列表降级可选；单板聚焦并入阶段 5 分板导出
 - 下一步：阶段 4 执行伴侣（格子打勾/连续段计数/防熄屏）
+
+## 2026-07-17 阶段 4：执行伴侣（完成）
+
+- [x] guide.js 重写：getColorOrder（数量/明度排序）、markCurrentDone、toggleCellDone、rowSegments 连续段、updateDonePct、Wake Lock
+- [x] state.doneCells（索引集合）；render 已完成格子淡化覆盖+跳过色号；editor 原地点击打勾；autosave 持久化 done；convert 尺寸变化才清进度（参数微调保留）
+- [x] 步进条新增：标记当前完成按钮、颜色排序下拉（颜色模式显示）、已拼进度
+- [x] 验证：无头 Chrome 32/32 PASS + 截图目检（8 行打勾=232 颗=36% 精确）
+- 已知限制：打勾目前仅鼠标（touch tap 留给阶段 6 Pointer Events 统一）；done 淡化与步进变暗视觉区分度可再打磨
+- 下一步：阶段 5 导出打印（PDF 分板图纸/黑白符号/购物清单）

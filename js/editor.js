@@ -2,6 +2,7 @@ import { state, $, canvas, ctx, canvasArea, excludedFamilies } from './state.js'
 import { PALETTE_LAB, PALETTE_BY_CODE } from './palette.js';
 import { render, centerGrid } from './render.js';
 import { updateLegend } from './legend.js';
+import { toggleCellDone } from './guide.js';
 import { saveHistory } from './history.js';
 import { showToast } from './ui.js';
 
@@ -132,10 +133,16 @@ export function setupCanvasInteraction() {
     }
   });
 
-  window.addEventListener('mouseup', () => {
+  window.addEventListener('mouseup', e => {
     if (state.isDragging) {
       state.isDragging = false;
       canvasArea.classList.remove('panning');
+      // 引导模式：原地点击（非拖动）= 给格子打勾
+      const moved = Math.hypot(e.clientX - panStartX, e.clientY - panStartY);
+      if (state.stepMode && !state.editing && state.grid && moved < 5) {
+        const { gx, gy } = getGridPos(e);
+        if (gx >= 0 && gx < state.gridW && gy >= 0 && gy < state.gridH) toggleCellDone(gx, gy);
+      }
     }
 
     if (state.isPainting) {

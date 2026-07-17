@@ -42,3 +42,6 @@ export function getBoardSpec() {
   const [bead, board] = $('boardSpec').value.split('-');
   return { beadMm: parseFloat(bead), boardN: parseInt(board, 10) };
 }
+
+// 拼装进度：已完成格子集合（索引 = y * gridW + x），随自动保存持久化
+export const doneCells = new Set();

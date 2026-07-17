@@ -1,4 +1,4 @@
-import { state, $, canvas, ctx, canvasArea, getBoardSpec } from './state.js';
+import { state, $, canvas, ctx, canvasArea, getBoardSpec, doneCells } from './state.js';
 import { hexToRgb } from './palette.js';
 import { getStepHighlightedCells } from './guide.js';
 
@@ -76,6 +76,12 @@ export function render() {
         ctx.fill();
       }
 
+      // 已完成的格子盖一层底色淡化，区别于未拼区域
+      if (doneCells.has(y * gridW + x)) {
+        ctx.fillStyle = 'rgba(245,242,234,.72)';
+        ctx.fillRect(x + 0.05, y + 0.05, 0.9, 0.9);
+      }
+
       ctx.globalAlpha = 1;
     }
   }
@@ -93,6 +99,7 @@ export function render() {
         if (!bead) continue;
         const isHighlighted = !stepHighlight || stepHighlight.has(`${x},${y}`);
         if (stepHighlight && !isHighlighted) continue;
+        if (doneCells.has(y * gridW + x)) continue;
 
         const cx = x + 0.5, cy = y + 0.5;
         // Contrast text color

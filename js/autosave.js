@@ -1,4 +1,4 @@
-import { state, $ } from './state.js';
+import { state, $, doneCells } from './state.js';
 import { PALETTE_BY_CODE, currentBrand, setBrand } from './palette.js';
 import { PALETTES } from './palettes.js';
 import { getImageAdjustments } from './convert.js';
@@ -30,6 +30,7 @@ export function saveNow() {
       gridH: state.gridH,
       adjustments: getImageAdjustments(),
       grid: state.grid.map(row => row.map(cell => cell ? cell.code : null)),
+      done: [...doneCells],
       savedAt: Date.now(),
     }));
   } catch (e) { /* quota / private mode — silently skip */ }
@@ -51,6 +52,10 @@ export function tryRestore() {
   state.gridW = w;
   state.gridH = h;
   state.grid = data.grid.map(row => row.map(code => code ? PALETTE_BY_CODE.get(code) || null : null));
+  doneCells.clear();
+  if (Array.isArray(data.done)) {
+    for (const idx of data.done) if (Number.isInteger(idx) && idx >= 0 && idx < w * h) doneCells.add(idx);
+  }
   saveHistory();
   $('emptyHint').style.display = 'none';
   $('zoomInfo').style.display = 'block';
