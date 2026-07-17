@@ -9,7 +9,8 @@ import { setupCanvasInteraction, setupEditToolbar, toggleEditMode, updateEditToo
 import { setupStepGuide, enterStepMode, exitStepMode } from './guide.js';
 import { setupLegendSearch, updateLegend } from './legend.js';
 import { undo, redo } from './history.js';
-import { exportPNG, exportJSON, importJSON } from './export.js';
+import { exportPNG, exportJSON, importJSON, exportShoppingList } from './export.js';
+import { printPattern } from './print.js';
 import { render, resizeCanvas } from './render.js';
 import { tryRestore } from './autosave.js';
 
@@ -36,7 +37,16 @@ function setupToolbar() {
   $('btnExportJSON').addEventListener('click', exportJSON);
   $('btnImportJSON').addEventListener('click', () => $('jsonInput').click());
   $('jsonInput').addEventListener('change', importJSON);
-  $('btnPrint').addEventListener('click', () => window.print());
+  $('btnShoppingList').addEventListener('click', exportShoppingList);
+  $('btnPrint').addEventListener('click', () => {
+    if (!state.grid) return showToast('请先生成图案');
+    $('printModal').classList.add('visible');
+  });
+  $('printCancel').addEventListener('click', () => $('printModal').classList.remove('visible'));
+  $('printConfirm').addEventListener('click', () => {
+    $('printModal').classList.remove('visible');
+    printPattern();
+  });
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {

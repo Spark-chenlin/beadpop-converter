@@ -12,6 +12,8 @@ import { getColorCounts } from './js/legend.js';
 import { enterStepMode, exitStepMode, getStepHighlightedCells } from './js/guide.js';
 import { PALETTE_BY_CODE, currentBrand, setOwnedCodes } from './js/palette.js';
 import { saveNow, tryRestore } from './js/autosave.js';
+import { shoppingListCsv } from './js/export.js';
+import { buildPrintView } from './js/print.js';
 
 const results = [];
 const ok = (name, cond) => results.push((cond ? 'PASS' : 'FAIL') + ' ' + name);
@@ -164,6 +166,20 @@ function waitFor(fn, timeout = 8000) {
     ok('custom 300x300 converts', state.gridW === 300 && state.gridH === 300 && state.grid.length === 300);
     $('boardSize').value = 'auto';
     convertImage();
+
+    const csv = shoppingListCsv();
+    ok('shopping csv header+total', csv.includes('色号') && csv.includes('合计'));
+    $('printMode').value = 'color'; $('printCell').value = '16'; $('printShowLabel').checked = true;
+    const pages = buildPrintView();
+    ok('print pages match DOM', pages === document.querySelectorAll('#printView .print-page').length && pages >= 2);
+    ok('print cover present', !!document.querySelector('#printView .print-cover'));
+    $('boardSpec').value = '2.6-25'; $('boardSpec').dispatchEvent(new Event('change'));
+    ok('small board splits into 3 pages', buildPrintView() === 3);
+    $('boardSpec').value = '2.6-50'; $('boardSpec').dispatchEvent(new Event('change'));
+    $('printMode').value = 'symbol';
+    buildPrintView();
+    ok('symbol legend rows', document.querySelectorAll('#printView .print-legend .row').length > 0);
+    $('printView').innerHTML = '';
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }

@@ -966,13 +966,25 @@ body::after {
 ::-webkit-scrollbar-thumb:hover { background: rgba(31,29,26,.32); }
 
 /* ── Print ────────────────────────── */
+/* Print view: 分板图纸，只在打印时显示 */
+#printView { display: none; }
+
 @media print {
-  body { background: #fff !important; color: #000; }
-  body::before, body::after { display: none; }
-  .toolbar, .sidebar-left, .step-bar, .zoom-info, .grid-info { display: none !important; }
-  .sidebar-right { border-left: 1px solid #ccc; background: #fff; }
-  .canvas-area { background: #fff !important; }
-  .legend-item-name, .legend-item-code, .legend-family-name { color: #333; }
+  @page { size: A4; margin: 8mm; }
+  body { background: #fff !important; color: #000; height: auto; overflow: visible; }
+  body::before, body::after { display: none !important; }
+  body > *:not(#printView) { display: none !important; }
+  #printView { display: block !important; }
+  .print-page { page-break-after: always; break-after: page; page-break-inside: avoid; text-align: center; padding-bottom: 4px; }
+  .print-page:last-child { page-break-after: auto; }
+  .print-page h1 { font-size: 20px; margin-bottom: 10px; }
+  .print-page h2 { font-size: 14px; margin: 4px 0 8px; }
+  .print-page img, .print-page > canvas { max-width: 100%; height: auto; }
+  .print-thumb { max-width: 60%; border: 1px solid #000; margin: 8px auto; }
+  .print-meta { font-size: 12px; color: #000; margin: 4px 0; line-height: 1.7; }
+  .print-legend { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px 14px; font-size: 11px; text-align: left; margin: 10px auto 0; max-width: 640px; }
+  .print-legend .row { display: flex; align-items: center; gap: 5px; }
+  .print-legend .sw { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1px solid #000; font-size: 9px; font-weight: 700; flex-shrink: 0; }
 }
 
 @media (max-width: 900px) {

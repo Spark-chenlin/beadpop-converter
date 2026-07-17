@@ -25,7 +25,8 @@
   <button class="btn" id="btnExportPNG">导出 PNG</button>
   <button class="btn" id="btnExportJSON">保存项目</button>
   <button class="btn" id="btnImportJSON">加载项目</button>
-  <button class="btn" id="btnPrint">打印</button>
+  <button class="btn" id="btnShoppingList">购物清单</button>
+  <button class="btn" id="btnPrint">打印图纸</button>
 </div>
 
 <!-- Main -->
@@ -331,6 +332,40 @@
   </div>
   <button class="btn" id="stepExit">退出引导</button>
 </div>
+
+<!-- Print settings modal -->
+<div class="export-modal" id="printModal">
+  <div class="export-modal-inner">
+    <div class="export-modal-title">打印图纸设置</div>
+    <div class="export-row">
+      <label>图纸模式</label>
+      <select id="printMode">
+        <option value="color" selected>彩色珠子</option>
+        <option value="symbol">黑白符号（省墨/色弱友好）</option>
+      </select>
+    </div>
+    <div class="export-row">
+      <label>格子大小</label>
+      <select id="printCell">
+        <option value="16">小</option>
+        <option value="22" selected>中</option>
+        <option value="30">大</option>
+      </select>
+    </div>
+    <div class="export-row">
+      <label>显示色号/符号</label>
+      <input type="checkbox" id="printShowLabel" checked>
+    </div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-top:6px">按底板分页，每块一页；每 10 格加粗线便于定位。在打印对话框选择「另存为 PDF」即可导出电子图纸。</div>
+    <div class="export-btns">
+      <button class="btn" id="printCancel">取消</button>
+      <button class="btn" id="printConfirm" style="background:var(--pink);color:#fff">生成并打印</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print view (只在打印时显示) -->
+<div id="printView"></div>
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>

@@ -80,3 +80,13 @@
 - 根因：done 蒙版画在 `globalAlpha=0.15`（步骤淡化）之内，已完成的非当前行叠双重淡化，与"未到达步骤"看起来一样；且米白 .72 太弱
 - 修复：done 标记移到 `globalAlpha=1` 下，改深色蒙版 rgba(18,16,12,.66) + 亮绿对勾（zoom≥3），仅引导模式显示；「标记当前完成」加 toast 反馈（含新增颗数）
 - 验证：对比截图确认三态分明（已完成✓ / 当前高亮 / 未到达淡化）；无头 Chrome 32/32 仍 PASS
+
+## 2026-07-17 阶段 5：导出与打印（完成）
+
+- [x] js/print.js：buildPrintView 构建打印 DOM（封面缩略图+材料+图例，每底板一页 canvas），printPattern 触发 window.print；坐标全局连续、每 10 格粗线、彩色/黑白符号两种模式、30 符号集
+- [x] js/export.js：拆出 shoppingListCsv() 返回 CSV 字符串（可测），exportShoppingList 下载；含 BOM
+- [x] index.html：工具栏加"购物清单""打印图纸"按钮 + 打印设置弹窗 + #printView 容器；css @media print 只显示 printView、@page A4、分板分页规则
+- [x] 验证：无头 Chrome 37/37 PASS + 打印视图截图目检（58×44 分 3×2=6 板，坐标连续、粗线、符号 ●○■ 区分正确）
+- 决策：不引 jsPDF，用浏览器打印→另存 PDF（零依赖）；PNG 按板分张降级（打印已覆盖）
+- 已知未验证：A4 真机实打分页物理效果
+- 剩余：阶段 6 手机端 + PWA + UI 打磨

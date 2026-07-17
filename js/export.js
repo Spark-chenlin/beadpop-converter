@@ -235,3 +235,43 @@ export function importJSON(e) {
   reader.readAsText(file);
   e.target.value = '';
 }
+
+// ============================================================
+// 购物清单 — 导出 CSV（Excel 友好，含 BOM 防中文乱码）
+// ============================================================
+export function shoppingListCsv() {
+  if (!state.grid) return '';
+  const { gridW, gridH } = state;
+  const { beadMm, boardN } = getBoardSpec();
+  const brand = PALETTES[currentBrand].label;
+  const counts = getColorCounts();
+  const sorted = Object.values(counts).sort((a, b) => b.count - a.count);
+  const total = sorted.reduce((s, c) => s + c.count, 0);
+  const widthCm = (gridW * beadMm / 10).toFixed(1);
+  const heightCm = (gridH * beadMm / 10).toFixed(1);
+  const boards = `${Math.ceil(gridW / boardN)}×${Math.ceil(gridH / boardN)}`;
+
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [];
+  lines.push([`拼豆购物清单 (${brand})`].map(q).join(','));
+  lines.push([`成品尺寸`, `${widthCm}×${heightCm} cm`].map(q).join(','));
+  lines.push([`底板`, `${boards} (${beadMm}mm/${boardN}孔)`].map(q).join(','));
+  lines.push([`合计`, `${total} 颗 / ${sorted.length} 色`].map(q).join(','));
+  lines.push('');
+  lines.push(['色号', '名称', '数量', '建议备料(+10%)'].map(q).join(','));
+  for (const c of sorted) lines.push([c.code, c.name, c.count, Math.ceil(c.count * 1.1)].map(q).join(','));
+  return '﻿' + lines.join('\r\n');
+}
+
+export function exportShoppingList() {
+  if (!state.grid) return showToast('请先生成图案');
+  const { gridW, gridH } = state;
+  const brand = PALETTES[currentBrand].label;
+  const blob = new Blob([shoppingListCsv()], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.download = `拼豆购物清单_${brand}_${gridW}x${gridH}.csv`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast('购物清单已导出');
+}
