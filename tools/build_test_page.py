@@ -127,6 +127,23 @@ function waitFor(fn, timeout = 8000) {
     const restored = tryRestore();
     ok('autosave restores grid', restored && !!state.grid && state.grid[2][2].code === savedCode && state.gridW === 29);
     localStorage.removeItem('beadpop.autosave');
+
+    $('boardSpec').value = '2.6-25';
+    $('boardSpec').dispatchEvent(new Event('change'));
+    ok('board 25x25 gives 2x1 boards', $('materialSummary').textContent.includes('2 块'));
+    $('boardSpec').value = '5-29';
+    $('boardSpec').dispatchEvent(new Event('change'));
+    ok('5mm size calc 14.5cm', $('materialSummary').textContent.includes('14.5'));
+    $('boardSpec').value = '2.6-50';
+    $('boardSpec').dispatchEvent(new Event('change'));
+
+    $('boardSize').value = 'custom';
+    $('customW').value = '300'; $('customW').dispatchEvent(new Event('change'));
+    $('customH').value = '300'; $('customH').dispatchEvent(new Event('change'));
+    convertImage();
+    ok('custom 300x300 converts', state.gridW === 300 && state.gridH === 300 && state.grid.length === 300);
+    $('boardSize').value = 'auto';
+    convertImage();
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }

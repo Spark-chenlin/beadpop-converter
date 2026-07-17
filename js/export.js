@@ -1,4 +1,4 @@
-import { state, $ } from './state.js';
+import { state, $, getBoardSpec } from './state.js';
 import { PALETTE_BY_CODE, currentBrand, setBrand } from './palette.js';
 import { PALETTES } from './palettes.js';
 import { getColorCounts, updateLegend } from './legend.js';
@@ -128,10 +128,11 @@ export function exportPNG() {
   ly += 24;
 
   const totalBeads = sorted.reduce((sum, c) => sum + c.count, 0);
-  const widthCm = ((gridW * 2.6) / 10).toFixed(1);
-  const heightCm = ((gridH * 2.6) / 10).toFixed(1);
-  const boardsX = Math.ceil(gridW / 29);
-  const boardsY = Math.ceil(gridH / 29);
+  const { beadMm, boardN } = getBoardSpec();
+  const widthCm = ((gridW * beadMm) / 10).toFixed(1);
+  const heightCm = ((gridH * beadMm) / 10).toFixed(1);
+  const boardsX = Math.ceil(gridW / boardN);
+  const boardsY = Math.ceil(gridH / boardN);
   ectx.fillStyle = bgMode === 'white' ? '#555' : '#ccc';
   ectx.font = '12px sans-serif';
   ectx.fillText(`尺寸 ${widthCm} × ${heightCm} cm`, lx, ly); ly += 18;

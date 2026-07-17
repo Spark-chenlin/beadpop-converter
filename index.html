@@ -94,10 +94,24 @@
         </select>
       </div>
       <div class="form-row" id="customSizeRow" style="display:none;margin-top:8px">
-        <input type="number" id="customW" min="5" max="200" value="58" style="width:60px">
+        <input type="number" id="customW" min="5" max="400" value="58" style="width:60px">
         <span style="color:var(--text2)">×</span>
-        <input type="number" id="customH" min="5" max="200" value="58" style="width:60px">
+        <input type="number" id="customH" min="5" max="400" value="58" style="width:60px">
       </div>
+    </div>
+    <div>
+      <div class="section-title">珠子与底板 <span class="info-tip" data-tip="决定成品尺寸和底板数量的计算。国内 2.6mm 小豆常用 50×50 大板/25×25 小板，5mm 大豆用 29×29 标准板"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span></div>
+      <div class="form-group">
+        <select id="boardSpec">
+          <option value="2.6-50" selected>2.6mm 小豆 · 50×50 大板</option>
+          <option value="2.6-25">2.6mm 小豆 · 25×25 小板</option>
+          <option value="5-29">5mm 大豆 · 29×29 标准板</option>
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text2);font-weight:500;padding:4px 0">
+        <input type="checkbox" id="showBoardLines" checked style="width:18px;height:18px;accent-color:var(--text);cursor:pointer">
+        显示底板分界线
+      </label>
     </div>
     <div>
       <div class="section-title">珠子形状</div>

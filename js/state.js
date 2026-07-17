@@ -36,3 +36,9 @@ export function isTypingTarget(target) {
     target.isContentEditable
   );
 }
+
+// 珠径与底板规格（决定成品尺寸/底板数量计算）
+export function getBoardSpec() {
+  const [bead, board] = $('boardSpec').value.split('-');
+  return { beadMm: parseFloat(bead), boardN: parseInt(board, 10) };
+}

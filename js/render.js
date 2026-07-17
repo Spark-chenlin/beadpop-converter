@@ -1,4 +1,4 @@
-import { state, $, canvas, ctx, canvasArea } from './state.js';
+import { state, $, canvas, ctx, canvasArea, getBoardSpec } from './state.js';
 import { hexToRgb } from './palette.js';
 import { getStepHighlightedCells } from './guide.js';
 
@@ -116,6 +116,19 @@ export function render() {
     ctx.textAlign = 'center';
     for (let x = 0; x < gridW; x++) {
       ctx.fillText(x + 1, x + 0.5, -0.5);
+    }
+  }
+
+  // Board boundary lines (only when the pattern spans multiple boards)
+  if ($('showBoardLines').checked) {
+    const { boardN } = getBoardSpec();
+    if (gridW > boardN || gridH > boardN) {
+      ctx.strokeStyle = 'rgba(31,29,26,.6)';
+      ctx.lineWidth = Math.max(0.06, 2.5 / zoom);
+      ctx.beginPath();
+      for (let x = boardN; x < gridW; x += boardN) { ctx.moveTo(x, 0); ctx.lineTo(x, gridH); }
+      for (let y = boardN; y < gridH; y += boardN) { ctx.moveTo(0, y); ctx.lineTo(gridW, y); }
+      ctx.stroke();
     }
   }
 

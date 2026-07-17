@@ -127,8 +127,8 @@ export function setupBoardSize() {
     $('customSizeRow').style.display = v === 'custom' ? 'flex' : 'none';
     scheduleConvert();
   });
-  $('customW').addEventListener('change', () => { state.gridW = parseInt($('customW').value) || 58; scheduleConvert(); });
-  $('customH').addEventListener('change', () => { state.gridH = parseInt($('customH').value) || 58; scheduleConvert(); });
+  $('customW').addEventListener('change', () => { state.gridW = clamp(parseInt($('customW').value) || 58, 5, 400); scheduleConvert(); });
+  $('customH').addEventListener('change', () => { state.gridH = clamp(parseInt($('customH').value) || 58, 5, 400); scheduleConvert(); });
 }
 
 // Calculate grid size that preserves image aspect ratio

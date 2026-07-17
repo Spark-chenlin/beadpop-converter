@@ -7,7 +7,7 @@ import { resetHistory } from './history.js';
 import { setupMyPalette, updateMyPaletteButton } from './mypalette.js';
 import { setupCanvasInteraction, setupEditToolbar, toggleEditMode, updateEditToolbar, hideColorPicker } from './editor.js';
 import { setupStepGuide, enterStepMode, exitStepMode } from './guide.js';
-import { setupLegendSearch } from './legend.js';
+import { setupLegendSearch, updateLegend } from './legend.js';
 import { undo, redo } from './history.js';
 import { exportPNG, exportJSON, importJSON } from './export.js';
 import { render, resizeCanvas } from './render.js';
@@ -106,6 +106,10 @@ function init() {
   $('showNumbers').addEventListener('change', () => render());
   $('beadShape').addEventListener('change', () => render());
   $('bgColor').addEventListener('change', () => render());
+  $('showBoardLines').addEventListener('change', () => render());
+  $('boardSpec').addEventListener('change', () => {
+    if (state.grid) { updateLegend(); render(); }
+  });
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
   tryRestore();

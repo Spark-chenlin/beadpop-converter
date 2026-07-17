@@ -1,4 +1,4 @@
-import { state, $ } from './state.js';
+import { state, $, getBoardSpec } from './state.js';
 import { PALETTE_BY_CODE } from './palette.js';
 import { toggleEditMode, setEditColor, updateEditToolbar } from './editor.js';
 import { showToast } from './ui.js';
@@ -87,10 +87,11 @@ export function getColorCounts() {
 function updateMaterialSummary(counts) {
   const totalBeads = Object.values(counts).reduce((sum, c) => sum + c.count, 0);
   const totalColors = Object.keys(counts).length;
-  const widthCm = ((state.gridW * 2.6) / 10).toFixed(1);
-  const heightCm = ((state.gridH * 2.6) / 10).toFixed(1);
-  const boardsX = Math.ceil(state.gridW / 29);
-  const boardsY = Math.ceil(state.gridH / 29);
+  const { beadMm, boardN } = getBoardSpec();
+  const widthCm = ((state.gridW * beadMm) / 10).toFixed(1);
+  const heightCm = ((state.gridH * beadMm) / 10).toFixed(1);
+  const boardsX = Math.ceil(state.gridW / boardN);
+  const boardsY = Math.ceil(state.gridH / boardN);
   const boards = boardsX * boardsY;
   $('materialSummary').innerHTML = `
     <div class="material-card">
