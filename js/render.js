@@ -76,13 +76,26 @@ export function render() {
         ctx.fill();
       }
 
-      // 已完成的格子盖一层底色淡化，区别于未拼区域
-      if (doneCells.has(y * gridW + x)) {
-        ctx.fillStyle = 'rgba(245,242,234,.72)';
-        ctx.fillRect(x + 0.05, y + 0.05, 0.9, 0.9);
-      }
-
       ctx.globalAlpha = 1;
+
+      // 已完成的格子：仅引导模式显示。深色蒙版 + 亮绿对勾，
+      // 无论珠子颜色、是否为当前高亮步骤都清晰可辨（画在 alpha=1 下，
+      // 不被步骤淡化削弱——这是与"未到达步骤"区分的关键）
+      if (stepHighlight && doneCells.has(y * gridW + x)) {
+        ctx.fillStyle = 'rgba(18,16,12,.66)';
+        ctx.fillRect(x + 0.04, y + 0.04, 0.92, 0.92);
+        if (zoom >= 3) {
+          ctx.strokeStyle = 'rgba(120,240,160,.95)';
+          ctx.lineWidth = 0.13;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x + 0.28, y + 0.53);
+          ctx.lineTo(x + 0.43, y + 0.68);
+          ctx.lineTo(x + 0.72, y + 0.33);
+          ctx.stroke();
+        }
+      }
     }
   }
 

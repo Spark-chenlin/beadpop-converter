@@ -136,14 +136,20 @@ export function toggleCellDone(gx, gy) {
 // 一键标记当前高亮（行/颜色）全部完成并前进一步
 function markCurrentDone() {
   if (!state.stepMode || !state.grid) return;
+  const label = state.stepMode === 'row' ? `第 ${state.stepIndex + 1} 行` : '当前颜色';
+  let n = 0;
   for (const key of getStepHighlightedCells()) {
     const [x, y] = key.split(',').map(Number);
-    if (state.grid[y][x]) doneCells.add(y * state.gridW + x);
+    if (state.grid[y][x] && !doneCells.has(y * state.gridW + x)) {
+      doneCells.add(y * state.gridW + x);
+      n++;
+    }
   }
   if (state.stepIndex < getMaxStep()) state.stepIndex++;
   render();
   updateStepInfo();
   scheduleAutosave();
+  showToast(n > 0 ? `已完成${label}（${n} 颗）` : `${label}已全部完成`);
 }
 
 // 行内连续段：如 "5×3  44×2  5×1"，按拼摆顺序列出
