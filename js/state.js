@@ -12,6 +12,7 @@ export const state = {
   isPainting: false, lastPaintCell: null, shapeStart: null,
   stepMode: null, stepIndex: 0, stepColorOrder: [],
   history: [], historyIndex: -1,
+  dirtyEdits: false, // true once the user hand-edits; blocks live-preview from silently overwriting
 };
 
 export const excludedFamilies = new Set();

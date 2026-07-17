@@ -14,6 +14,8 @@ import { PALETTE_BY_CODE, currentBrand, setOwnedCodes } from './js/palette.js';
 import { saveNow, tryRestore } from './js/autosave.js';
 import { shoppingListCsv } from './js/export.js';
 import { buildPrintView } from './js/print.js';
+import { serializeProject, applyProject } from './js/project.js';
+import { PALETTE_LAB } from './js/palette.js';
 
 const results = [];
 const ok = (name, cond) => results.push((cond ? 'PASS' : 'FAIL') + ' ' + name);
@@ -180,6 +182,43 @@ function waitFor(fn, timeout = 8000) {
     buildPrintView();
     ok('symbol legend rows', document.querySelectorAll('#printView .print-legend .row').length > 0);
     $('printView').innerHTML = '';
+
+    // ---- P1-1: hand edit not wiped by live preview ----
+    convertImage();
+    const oc = PALETTE_LAB.find(c => c.code !== state.grid[0][0].code);
+    state.grid[0][0] = oc; state.dirtyEdits = true; const painted = oc.code;
+    $('brightness').value = '115'; $('brightness').dispatchEvent(new Event('input'));
+    await new Promise(r => setTimeout(r, 400));
+    ok('P1-1 hand edit preserved after tweak', state.grid[0][0].code === painted);
+    $('brightness').value = '100';
+    convertImage();
+    ok('P1-1 explicit regen clears dirty', state.dirtyEdits === false);
+
+    // ---- P1-2: full settings round-trip ----
+    $('beadShape').value = 'circle'; $('bgColor').value = '#000000'; $('maxColors').value = '16';
+    $('showNumbers').checked = true; $('boardSpec').value = '2.6-25';
+    const proj = serializeProject();
+    $('beadShape').value = 'square'; $('bgColor').value = '#ffffff'; $('maxColors').value = '0';
+    $('showNumbers').checked = false; $('boardSpec').value = '2.6-50';
+    applyProject(proj);
+    ok('P1-2 beadShape restored', $('beadShape').value === 'circle');
+    ok('P1-2 bgColor restored', $('bgColor').value === '#000000');
+    ok('P1-2 maxColors restored', $('maxColors').value === '16');
+    ok('P1-2 showNumbers restored', $('showNumbers').checked === true);
+    ok('P1-2 boardSpec restored', $('boardSpec').value === '2.6-25');
+
+    // ---- P1-3: loading a project clears prior done (no cross-talk) ----
+    doneCells.add(0); doneCells.add(1); doneCells.add(2);
+    const other = serializeProject(); other.done = [];
+    applyProject(other);
+    ok('P1-3 prior done cleared on load', doneCells.size === 0);
+
+    // ---- P1-4: manual save includes done progress ----
+    doneCells.add(5);
+    const withDone = serializeProject();
+    ok('P1-4 serialize includes done', Array.isArray(withDone.done) && withDone.done.includes(5));
+    doneCells.clear();
+    $('beadShape').value = 'square'; $('maxColors').value = '0'; $('showNumbers').checked = false; $('boardSpec').value = '2.6-50';
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }

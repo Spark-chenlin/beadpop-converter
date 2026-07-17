@@ -30,6 +30,19 @@ export function renderColorFilter() {
   });
 }
 
+// Sync chips + excludedFamilies from a saved list (used on project load)
+export function setExcludedFamilies(families) {
+  excludedFamilies.clear();
+  const set = new Set(families);
+  $('colorFilter').querySelectorAll('.chip').forEach(chip => {
+    const excluded = set.has(chip.textContent);
+    chip.classList.toggle('active', !excluded);
+    chip.setAttribute('aria-pressed', excluded ? 'false' : 'true');
+    if (excluded) excludedFamilies.add(chip.textContent);
+  });
+  clearMatchCache();
+}
+
 // ============================================================
 // Info Tips (fixed positioning for overflow containers)
 // ============================================================

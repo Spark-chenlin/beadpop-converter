@@ -162,6 +162,7 @@ export function setupCanvasInteraction() {
       }
       state.shapeStart = null;
       previewPixels = null;
+      state.dirtyEdits = true;
       saveHistory();
       render();
       updateLegend();
@@ -318,6 +319,7 @@ function paintCell(gx, gy) {
   } else if (state.selectedColor) {
     state.grid[gy][gx] = state.selectedColor;
   }
+  state.dirtyEdits = true;
   render(); // legend updates on stroke end (mouseup), not per cell
 }
 
@@ -342,6 +344,7 @@ function floodFill(gx, gy, newColor) {
     state.grid[y][x] = newColor ? { ...newColor } : null;
     stack.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);
   }
+  state.dirtyEdits = true;
   render();
   updateLegend();
 }

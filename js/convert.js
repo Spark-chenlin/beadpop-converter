@@ -65,10 +65,22 @@ export function setupImageAdjustments() {
 // Only runs after a pattern has been generated at least once.
 // ============================================================
 let convertTimer = null;
+let warnedDirty = false;
 export function scheduleConvert() {
   if (!state.originalImage || !state.grid) return;
+  // Once the user has hand-edited, don't let a parameter tweak silently
+  // regenerate over their work — they must explicitly click 生成 to reconvert.
+  if (state.dirtyEdits) {
+    if (!warnedDirty) {
+      showToast('已手动编辑：改动参数需点「生成拼豆图案」重新生成（会覆盖编辑）');
+      warnedDirty = true;
+    }
+    return;
+  }
   clearTimeout(convertTimer);
-  convertTimer = setTimeout(convertImage, 250);
+  // Re-check dirtyEdits when the debounce fires: the user may have started
+  // hand-editing during the 250ms window — don't overwrite their work.
+  convertTimer = setTimeout(() => { if (!state.dirtyEdits) convertImage(); }, 250);
 }
 
 export function getImageAdjustments() {
@@ -252,6 +264,8 @@ export function convertImage() {
   }
   render();
   updateLegend();
+  state.dirtyEdits = false; // fresh generation is a clean starting point
+  warnedDirty = false;
 }
 
 function buildGrid(gridW, gridH, data) {

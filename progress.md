@@ -90,3 +90,11 @@
 - 决策：不引 jsPDF，用浏览器打印→另存 PDF（零依赖）；PNG 按板分张降级（打印已覆盖）
 - 已知未验证：A4 真机实打分页物理效果
 - 剩余：阶段 6 手机端 + PWA + UI 打磨
+
+## 2026-07-17 对抗式审查 + P1 修复（第 1、2 条）
+
+审查发现 4 个"测试全绿但实际使用会踩"的 P1，用户要求先修第 1、2 条：
+- **P1-1 手动编辑被实时预览冲掉 + 撤销被清**：新增 state.dirtyEdits，编辑动作（paintCell/floodFill/shape）置 true；scheduleConvert 遇 dirtyEdits 只提示不自动转（debounce 回调也复查，防 250ms 窗口内手绘被覆盖的竞态）；convertImage（显式生成）清 dirtyEdits
+- **P1-2/3/4 统一存档模型**：新建 js/project.js（serializeProject/applyProject/isValidProject），autosave 和 export 都改用它。存档升 version 3，含全部生成参数+显示设置+色系筛选+色库+拼装进度；applyProject 完整恢复所有控件并先清 doneCells（消除跨项目串扰），手动保存不再丢进度。ui.js 加 setExcludedFamilies
+- 验证：无头 Chrome 46/46 PASS（新增 9 项：手绘保留、显式生成清 dirty、5 项设置 round-trip、加载清 done、序列化含 done）+ applyProject 恢复截图目检（圆形/黑底/编号，ERR=none）
+- 未修（用户暂缓）：P2-5/6/7/8、大图性能（headless 时钟虚拟化无法实测，需真机）、手机端

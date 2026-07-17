@@ -1,11 +1,9 @@
 import { state, $, getBoardSpec } from './state.js';
-import { PALETTE_BY_CODE, currentBrand, setBrand } from './palette.js';
+import { currentBrand } from './palette.js';
 import { PALETTES } from './palettes.js';
-import { getColorCounts, updateLegend } from './legend.js';
-import { saveHistory } from './history.js';
-import { render, centerGrid } from './render.js';
-import { getImageAdjustments } from './convert.js';
+import { getColorCounts } from './legend.js';
 import { showToast } from './ui.js';
+import { serializeProject, applyProject } from './project.js';
 
 // ============================================================
 // Export
@@ -159,20 +157,14 @@ export function exportPNG() {
 }
 
 export function exportJSON() {
-  if (!state.grid) return showToast('请先生成图案');
-  const data = {
-    version: 2,
-    brand: currentBrand,
-    gridW: state.gridW,
-    gridH: state.gridH,
-    adjustments: getImageAdjustments(),
-    grid: state.grid.map(row => row.map(cell => cell ? cell.code : null)),
-  };
+  const data = serializeProject();
+  if (!data) return showToast('请先生成图案');
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const link = document.createElement('a');
   link.download = `拼豆项目_${state.gridW}x${state.gridH}.json`;
   link.href = URL.createObjectURL(blob);
   link.click();
+  URL.revokeObjectURL(link.href);
   showToast('项目已保存');
 }
 
@@ -183,51 +175,13 @@ export function importJSON(e) {
   reader.onload = ev => {
     try {
       const data = JSON.parse(ev.target.result);
-      // Validate structure before touching state
-      const w = data.gridW, h = data.gridH;
-      if (data.version === 1) {
+      if (data && data.version === 1) {
         showToast('旧版本项目文件已不兼容，请重新生成图案');
         return;
       }
-      if (data.version !== 2 || !PALETTES[data.brand] ||
-          !Number.isInteger(w) || w < 1 || w > 512 ||
-          !Number.isInteger(h) || h < 1 || h > 512 ||
-          !Array.isArray(data.grid) || data.grid.length !== h ||
-          data.grid.some(row => !Array.isArray(row) || row.length !== w)) {
-        throw new Error('invalid project file');
-      }
-      if (data.brand !== currentBrand) {
-        setBrand(data.brand);
-        // main.js listener syncs the brand select, filter chips and history
-        document.dispatchEvent(new Event('beadpop:brand-changed'));
-      }
-      state.gridW = w;
-      state.gridH = h;
-      state.grid = data.grid.map(row => row.map(code => code ? PALETTE_BY_CODE.get(code) || null : null));
-      if (data.adjustments) {
-        const mapping = {
-          cropX: data.adjustments.cropX,
-          cropY: data.adjustments.cropY,
-          imageScale: Math.round((data.adjustments.scale || 1) * 100),
-          brightness: data.adjustments.brightness,
-          contrast: data.adjustments.contrast,
-          saturation: data.adjustments.saturation,
-        };
-        Object.entries(mapping).forEach(([id, value]) => {
-          if ($(id) && Number.isFinite(value)) {
-            $(id).value = value;
-            $(`${id}Value`).textContent = id === 'cropX' || id === 'cropY' ? value : `${value}%`;
-          }
-        });
-      }
-      saveHistory();
-      $('emptyHint').style.display = 'none';
-      $('zoomInfo').style.display = 'block';
-      $('gridInfo').style.display = 'block';
-      centerGrid();
-      render();
-      updateLegend();
-      showToast('项目已加载');
+      // applyProject validates, restores grid + progress + all controls, re-fits view
+      if (applyProject(data)) showToast('项目已加载');
+      else showToast('加载失败：文件格式错误');
     } catch (err) {
       showToast('加载失败：文件格式错误');
     }
