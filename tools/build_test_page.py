@@ -8,6 +8,7 @@ TEST_BLOCK = r"""<script type="module">
 import { state, $, doneCells } from './js/state.js';
 import { loadImage, convertImage } from './js/convert.js';
 import { render } from './js/render.js';
+import { setEditColor } from './js/editor.js';
 import { saveHistory, undo, redo } from './js/history.js';
 import { getColorCounts } from './js/legend.js';
 import { enterStepMode, exitStepMode, getStepHighlightedCells } from './js/guide.js';
@@ -244,6 +245,63 @@ function waitFor(fn, timeout = 8000) {
     try { render(); } catch (e) { renderErr = e.message; }
     ok('P2-5 render with done+labels outside guide', renderErr === null);
     $('showNumbers').checked = false; doneCells.clear();
+
+    // ---- Stage 6: touch editing / tap-to-done (synthetic TouchEvents) ----
+    const cv = document.getElementById('mainCanvas');
+    const cellPt = (gx, gy) => {
+      const r = document.getElementById('canvasArea').getBoundingClientRect();
+      return { x: r.left + state.panX + (gx + 0.5) * state.zoom,
+               y: r.top + state.panY + (gy + 0.5) * state.zoom };
+    };
+    const mkTouch = (id, p) => new Touch({ identifier: id, target: cv, clientX: p.x, clientY: p.y });
+    const fire = (type, list, changed) => cv.dispatchEvent(new TouchEvent(type, {
+      touches: list, targetTouches: list, changedTouches: changed || list, bubbles: true, cancelable: true }));
+
+    convertImage();
+    if (state.stepMode) exitStepMode();
+    if (!state.editing) $('btnToggleEdit').click();
+    const brush = PALETTE_LAB.find(c => c.code !== state.grid[5][5].code);
+    setEditColor(brush); state.editTool = 'pencil';
+    const p1 = cellPt(5, 5);
+    fire('touchstart', [mkTouch(1, p1)]);
+    fire('touchend', [], [mkTouch(1, p1)]);
+    ok('S6 touch draws a cell', state.grid[5][5].code === brush.code);
+
+    // touch drag paints a stroke
+    const beforeStroke = state.grid[7][5] && state.grid[7][5].code;
+    fire('touchstart', [mkTouch(2, cellPt(5, 6))]);
+    fire('touchmove', [mkTouch(2, cellPt(5, 7))]);
+    fire('touchend', [], [mkTouch(2, cellPt(5, 7))]);
+    ok('S6 touch drag paints', state.grid[6][5].code === brush.code && state.grid[7][5].code === brush.code && beforeStroke !== brush.code);
+
+    $('btnToggleEdit').click();
+
+    // tap toggles done in guide mode
+    enterStepMode('row');
+    doneCells.clear();
+    const p3 = cellPt(3, 3);
+    fire('touchstart', [mkTouch(3, p3)]);
+    fire('touchend', [], [mkTouch(3, p3)]);
+    ok('S6 tap marks done in guide', doneCells.has(3 * state.gridW + 3));
+    fire('touchstart', [mkTouch(4, p3)]);
+    fire('touchend', [], [mkTouch(4, p3)]);
+    ok('S6 tap again clears done', !doneCells.has(3 * state.gridW + 3));
+
+    // drag must NOT mark done (it pans instead)
+    doneCells.clear();
+    const pa = cellPt(6, 6), pb = { x: cellPt(6, 6).x + 60, y: cellPt(6, 6).y + 60 };
+    fire('touchstart', [mkTouch(5, pa)]);
+    fire('touchmove', [mkTouch(5, pb)]);
+    fire('touchend', [], [mkTouch(5, pb)]);
+    ok('S6 drag does not mark done', doneCells.size === 0);
+
+    // two-finger pinch zooms
+    const z0 = state.zoom;
+    fire('touchstart', [mkTouch(6, { x: 300, y: 300 }), mkTouch(7, { x: 340, y: 300 })]);
+    fire('touchmove', [mkTouch(6, { x: 260, y: 300 }), mkTouch(7, { x: 380, y: 300 })]);
+    fire('touchend', [], [mkTouch(6, { x: 260, y: 300 }), mkTouch(7, { x: 380, y: 300 })]);
+    ok('S6 pinch zooms', state.zoom > z0);
+    exitStepMode(); doneCells.clear();
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }
@@ -258,5 +316,9 @@ function waitFor(fn, timeout = 8000) {
 src = open('index.html', encoding='utf-8').read()
 marker = '<script type="module" src="js/main.js"></script>'
 assert marker in src
-open('test-run.html', 'w', encoding='utf-8').write(src.replace(marker, marker + chr(10) + TEST_BLOCK))
+out = src.replace(marker, marker + chr(10) + TEST_BLOCK)
+# strip the SW registration so a stale cache can never skew test results
+import re as _re
+out = _re.sub(r"<script>\s*// PWA:.*?</script>", "", out, flags=_re.S)
+open('test-run.html', 'w', encoding='utf-8').write(out)
 print('test-run.html regenerated')

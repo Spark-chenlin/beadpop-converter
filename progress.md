@@ -105,3 +105,16 @@
 - P2-7：重新生成总是清空 doneCells（原只在尺寸变化时清，同尺寸重生成会留过时进度），非空时 toast 告知
 - P2-8：描边色与目标黑/白偏差 >90 时提示"已改用最接近的 X"，不再静默回退
 - 验证：无头 Chrome 50/50 PASS（含 4 项 P2 断言）
+
+## 2026-07-25 阶段 6（前三项）：手机端 + PWA + SEO
+
+- [x] **手机可编辑/可打勾**：editor.js 抽出共享手势函数（editStart/editMove/editEnd/cancelGesture），鼠标与触摸复用同一套编辑逻辑（未全量重构 Pointer Events，避免破坏已验证的桌面路径）。单指=画笔/平移，双指=捏合缩放（落第二指自动取消进行中的编辑），引导模式轻点=打勾、拖动不误触；touchcancel 一并处理
+- [x] canvas 加 `touch-action: none`，防浏览器手势抢占
+- [x] 移动端 UI：`(hover:none) and (pointer:coarse)` 下按钮≥40px、编辑工具 44px、表单 16px 字号（防 iOS 自动放大）、禁用无用的 hover tooltip；≤560px 再压缩工具栏与步进条
+- [x] **修布局硬伤**：手机上画布原本排在设置面板之后，打开看不到自己的图案 → canvas 改 order:1 置顶；空状态提示改为"点这里上传图片"且可直接点击上传（原文案写"左侧"在手机上是错的）
+- [x] 上传即出图：loadImage 后自动 convertImage（手机上生成按钮远在折叠之下；也符合实时预览的产品理念）
+- [x] PWA：manifest.webmanifest + sw.js（预缓存 app shell、cache-first + 后台更新、离线导航回退）+ PIL 生成的拼豆网格图标（192/512/maskable/apple-touch/favicon）
+- [x] SEO/分享：description、og:*、twitter:card、theme-color、apple-mobile-web-app-*
+- [x] 验证：无头 Chrome 56/56 PASS，其中 6 项为**合成 TouchEvent 实测**（单指画格、拖动成笔画、轻点打勾、再点取消、拖动不打勾、双指缩放）；390×844 视口截图目检空状态与引导态
+- ⚠️ **未验证**：Service Worker 注册与离线缓存（headless Chrome 对 SW 有限制，两种方式均超时）；真机手机全流程；A4 实打
+- 剩余：阶段 6 最后一项 UI 整体打磨（frontend-design + ui-ux-pro-max）

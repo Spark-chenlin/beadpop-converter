@@ -102,6 +102,8 @@ export function setupUpload() {
   const input = $('fileInput');
 
   zone.addEventListener('click', () => input.click());
+  // The empty canvas hint is the only upload target visible on phones
+  $('emptyHint').addEventListener('click', () => input.click());
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
   zone.addEventListener('drop', e => {
@@ -120,7 +122,11 @@ export function loadImage(file) {
       $('previewBox').style.display = 'block';
       $('previewImg').src = e.target.result;
       $('btnConvert').disabled = false;
-      showToast('图片已加载');
+      // Convert immediately — uploading *is* the request to see the pattern,
+      // and on phones the 生成 button sits far below the fold.
+      state.dirtyEdits = false;
+      convertImage();
+      showToast('图案已生成，可继续调整参数');
     };
     img.src = e.target.result;
   };

@@ -2,8 +2,21 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>✦ BeadPop 拼豆风格转换器</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BeadPop 拼豆工作台 — 图片转拼豆图纸</title>
+<meta name="description" content="上传图片一键生成拼豆图纸：MARD/COCO/漫漫/盼盼/咪小窝真实色号、实时预览、背景去除、分板打印与购物清单，还能边拼边打勾记进度。">
+<meta name="theme-color" content="#F5F2EA">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BeadPop 拼豆工作台">
+<meta property="og:description" content="图片转拼豆图纸，真实多品牌色号 + 分板打印 + 拼装进度伴侣。">
+<meta property="og:image" content="icons/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -213,8 +226,8 @@
     </div>
     <div class="empty-hint" id="emptyHint">
       <div class="icon"><svg width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="20" cy="20" r="6" fill="#D8D3C8" opacity=".7"/><circle cx="40" cy="20" r="6" fill="#C8C1B4" opacity=".7"/><circle cx="60" cy="20" r="6" fill="#E3DED4" opacity=".7"/><circle cx="20" cy="40" r="6" fill="#CFC8BA" opacity=".7"/><circle cx="40" cy="40" r="6" fill="#E8E3D8" opacity=".7"/><circle cx="60" cy="40" r="6" fill="#BDB5A7" opacity=".7"/><circle cx="20" cy="60" r="6" fill="#DDD7CC" opacity=".7"/><circle cx="40" cy="60" r="6" fill="#AFA698" opacity=".7"/><circle cx="60" cy="60" r="6" fill="#D4CDC1" opacity=".7"/></svg></div>
-      <p>上传图片并点击「生成拼豆图案」</p>
-      <div class="hint-sub">拖拽或点击左侧上传区域开始</div>
+      <p>点这里上传图片</p>
+      <div class="hint-sub">选好图后点「生成拼豆图案」</div>
     </div>
     <div class="zoom-info" id="zoomInfo" style="display:none">100%</div>
     <div class="grid-info" id="gridInfo" style="display:none"></div>
@@ -374,5 +387,13 @@
 <input type="file" id="jsonInput" accept=".json" hidden>
 
 <script type="module" src="js/main.js"></script>
+<script>
+// PWA: offline support + installable. Ignored on file:// and unsupported browsers.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode unavailable */ });
+  });
+}
+</script>
 </body>
 </html>

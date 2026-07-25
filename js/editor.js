@@ -40,6 +40,98 @@ export function setupCanvasInteraction() {
     return { gx: Math.floor(mx / state.zoom), gy: Math.floor(my / state.zoom) };
   }
 
+  // ── Shared edit gestures — driven by both mouse and touch ──
+  const inGrid = (gx, gy) => gx >= 0 && gx < state.gridW && gy >= 0 && gy < state.gridH;
+
+  function editStart(gx, gy) {
+    if (!inGrid(gx, gy)) return;
+    if (state.editTool === 'fill') {
+      floodFill(gx, gy, state.selectedColor);
+      saveHistory();
+    } else if (state.editTool === 'eyedropper') {
+      const cell = state.grid[gy][gx];
+      if (cell) {
+        setEditColor(cell);
+        state.editTool = 'pencil';
+        updateEditToolbar();
+        showToast(`已拾取 ${cell.name}`);
+      }
+    } else if (state.editTool === 'line' || state.editTool === 'rect') {
+      state.shapeStart = { x: gx, y: gy };
+      previewPixels = [[gx, gy]];
+    } else {
+      state.isPainting = true;
+      state.lastPaintCell = `${gx},${gy}`;
+      paintCell(gx, gy);
+    }
+  }
+
+  function editMove(gx, gy) {
+    if (!inGrid(gx, gy)) return;
+    if (state.isPainting) {
+      const key = `${gx},${gy}`;
+      if (key !== state.lastPaintCell) {
+        state.lastPaintCell = key;
+        paintCell(gx, gy);
+      }
+    } else if (state.shapeStart) {
+      if (state.editTool === 'line') {
+        previewPixels = getLinePixels(state.shapeStart.x, state.shapeStart.y, gx, gy);
+      } else if (state.editTool === 'rect') {
+        previewPixels = getRectPixels(state.shapeStart.x, state.shapeStart.y, gx, gy);
+      }
+      render();
+      drawPreviewOverlay();
+    }
+  }
+
+  function drawPreviewOverlay() {
+    if (!previewPixels) return;
+    ctx.save();
+    ctx.translate(state.panX, state.panY);
+    ctx.scale(state.zoom, state.zoom);
+    ctx.globalAlpha = 0.5;
+    for (const [px, py] of previewPixels) {
+      if (inGrid(px, py)) {
+        ctx.fillStyle = state.editTool === 'eraser' ? '#ff0000' : (state.selectedColor ? state.selectedColor.hex : '#ccc');
+        ctx.fillRect(px + 0.05, py + 0.05, 0.9, 0.9);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function editEnd() {
+    if (state.isPainting) {
+      state.isPainting = false;
+      state.lastPaintCell = null;
+      saveHistory();
+      updateLegend(); // legend refreshes once per stroke, not per cell
+    }
+    if (state.shapeStart && previewPixels) {
+      const color = state.editTool === 'eraser' ? null : state.selectedColor;
+      for (const [px, py] of previewPixels) {
+        if (inGrid(px, py)) state.grid[py][px] = color ? { ...color } : null;
+      }
+      state.shapeStart = null;
+      previewPixels = null;
+      state.dirtyEdits = true;
+      saveHistory();
+      render();
+      updateLegend();
+    }
+  }
+
+  // Cancels any in-flight edit/pan (used when a second finger lands)
+  function cancelGesture() {
+    state.isPainting = false;
+    state.lastPaintCell = null;
+    state.shapeStart = null;
+    previewPixels = null;
+    state.isDragging = false;
+    canvasArea.classList.remove('panning');
+  }
+
   canvas.addEventListener('mousedown', e => {
     if (!state.grid) return;
 
@@ -67,28 +159,7 @@ export function setupCanvasInteraction() {
 
     // Edit mode
     const { gx, gy } = getGridPos(e);
-    if (gx < 0 || gx >= state.gridW || gy < 0 || gy >= state.gridH) return;
-
-    if (state.editTool === 'fill') {
-      floodFill(gx, gy, state.selectedColor);
-      saveHistory();
-    } else if (state.editTool === 'eyedropper') {
-      const cell = state.grid[gy][gx];
-      if (cell) {
-        setEditColor(cell);
-        state.editTool = 'pencil';
-        updateEditToolbar();
-        showToast(`已拾取 ${cell.name}`);
-      }
-    } else if (state.editTool === 'line' || state.editTool === 'rect') {
-      state.shapeStart = { x: gx, y: gy };
-      previewPixels = [[gx, gy]];
-    } else {
-      // pencil / eraser
-      state.isPainting = true;
-      state.lastPaintCell = `${gx},${gy}`;
-      paintCell(gx, gy);
-    }
+    editStart(gx, gy);
   });
 
   window.addEventListener('mousemove', e => {
@@ -101,36 +172,7 @@ export function setupCanvasInteraction() {
 
     if (!state.editing || !state.grid) return;
     const { gx, gy } = getGridPos(e);
-    if (gx < 0 || gx >= state.gridW || gy < 0 || gy >= state.gridH) return;
-
-    if (state.isPainting) {
-      const key = `${gx},${gy}`;
-      if (key !== state.lastPaintCell) {
-        state.lastPaintCell = key;
-        paintCell(gx, gy);
-      }
-    } else if (state.shapeStart) {
-      // Preview line/rect
-      if (state.editTool === 'line') {
-        previewPixels = getLinePixels(state.shapeStart.x, state.shapeStart.y, gx, gy);
-      } else if (state.editTool === 'rect') {
-        previewPixels = getRectPixels(state.shapeStart.x, state.shapeStart.y, gx, gy);
-      }
-      render();
-      // Draw preview overlay
-      ctx.save();
-      ctx.translate(state.panX, state.panY);
-      ctx.scale(state.zoom, state.zoom);
-      ctx.globalAlpha = 0.5;
-      for (const [px, py] of previewPixels) {
-        if (px >= 0 && px < state.gridW && py >= 0 && py < state.gridH) {
-          ctx.fillStyle = state.editTool === 'eraser' ? '#ff0000' : (state.selectedColor ? state.selectedColor.hex : '#ccc');
-          ctx.fillRect(px + 0.05, py + 0.05, 0.9, 0.9);
-        }
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
-    }
+    editMove(gx, gy);
   });
 
   window.addEventListener('mouseup', e => {
@@ -145,28 +187,7 @@ export function setupCanvasInteraction() {
       }
     }
 
-    if (state.isPainting) {
-      state.isPainting = false;
-      state.lastPaintCell = null;
-      saveHistory();
-      updateLegend(); // legend refreshes once per stroke, not per cell
-    }
-
-    if (state.shapeStart && previewPixels) {
-      // Confirm shape
-      const color = state.editTool === 'eraser' ? null : state.selectedColor;
-      for (const [px, py] of previewPixels) {
-        if (px >= 0 && px < state.gridW && py >= 0 && py < state.gridH) {
-          state.grid[py][px] = color ? { ...color } : null;
-        }
-      }
-      state.shapeStart = null;
-      previewPixels = null;
-      state.dirtyEdits = true;
-      saveHistory();
-      render();
-      updateLegend();
-    }
+    editEnd();
   });
 
   // Double click to reset view
@@ -182,19 +203,28 @@ export function setupCanvasInteraction() {
     toggleEditMode();
   });
 
-  // Touch support
-  let touches = {};
+  // ── Touch support ──
+  // One finger: pan, or draw when in edit mode. Two fingers: always
+  // pinch-zoom/pan (cancels any edit the first finger started).
+  // Tap without movement toggles a cell done while in guide mode.
   let lastPinchDist = 0;
   let lastPinchMid = null;
+  let touchMoved = false;
   canvas.addEventListener('touchstart', e => {
     if (!state.grid) return;
     e.preventDefault();
-    for (const t of e.changedTouches) touches[t.identifier] = { x: t.clientX, y: t.clientY };
     if (e.touches.length === 1) {
-      panStartX = e.touches[0].clientX; panStartY = e.touches[0].clientY;
+      const t = e.touches[0];
+      panStartX = t.clientX; panStartY = t.clientY;
       panStartPanX = state.panX; panStartPanY = state.panY;
+      touchMoved = false;
+      if (state.editing) {
+        const { gx, gy } = getGridPos(t);
+        editStart(gx, gy);
+      }
     }
     if (e.touches.length === 2) {
+      cancelGesture();
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       lastPinchDist = Math.sqrt(dx*dx + dy*dy);
@@ -208,9 +238,16 @@ export function setupCanvasInteraction() {
   canvas.addEventListener('touchmove', e => {
     e.preventDefault();
     if (e.touches.length === 1) {
-      state.panX = panStartPanX + (e.touches[0].clientX - panStartX);
-      state.panY = panStartPanY + (e.touches[0].clientY - panStartY);
-      render();
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - panStartX, t.clientY - panStartY) > 8) touchMoved = true;
+      if (state.editing) {
+        const { gx, gy } = getGridPos(t);
+        editMove(gx, gy);
+      } else {
+        state.panX = panStartPanX + (t.clientX - panStartX);
+        state.panY = panStartPanY + (t.clientY - panStartY);
+        render();
+      }
     }
     if (e.touches.length === 2) {
       const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -236,15 +273,26 @@ export function setupCanvasInteraction() {
       render();
     }
   }, { passive: false });
-  canvas.addEventListener('touchend', e => {
-    for (const t of e.changedTouches) delete touches[t.identifier];
+  function endTouch(e) {
     if (e.touches.length < 2) lastPinchMid = null;
-    if (e.touches.length === 1) {
+    if (e.touches.length === 0) {
+      editEnd();
+      // Guide mode: a tap (no drag) toggles that cell's done state
+      const t = e.changedTouches[0];
+      if (t && state.stepMode && !state.editing && state.grid && !touchMoved) {
+        const { gx, gy } = getGridPos(t);
+        if (inGrid(gx, gy)) toggleCellDone(gx, gy);
+      }
+      touchMoved = false;
+    } else if (e.touches.length === 1) {
       // Re-anchor single-finger pan after lifting one finger of a pinch
       panStartX = e.touches[0].clientX; panStartY = e.touches[0].clientY;
       panStartPanX = state.panX; panStartPanY = state.panY;
+      touchMoved = true; // don't treat the remainder of a pinch as a tap
     }
-  });
+  }
+  canvas.addEventListener('touchend', endTouch);
+  canvas.addEventListener('touchcancel', endTouch);
 }
 
 export function toggleEditMode() {

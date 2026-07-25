@@ -454,7 +454,10 @@ body::after {
   background-size: 24px 24px, 24px 24px, auto;
   box-shadow: inset 16px 0 28px rgba(69,53,29,.035), inset -16px 0 28px rgba(69,53,29,.035);
 }
-#mainCanvas { position: absolute; top: 0; left: 0; cursor: grab; }
+#mainCanvas {
+  position: absolute; top: 0; left: 0; cursor: grab;
+  touch-action: none; /* we handle pan/zoom ourselves — stop browser gestures */
+}
 .canvas-area.panning #mainCanvas { cursor: grabbing; }
 .canvas-area.editing #mainCanvas { cursor: crosshair; }
 
@@ -492,8 +495,13 @@ body::after {
   transform: translate(-50%,-50%);
   text-align: center;
   color: var(--text3);
-  pointer-events: none;
+  cursor: pointer; /* doubles as an upload target — the only one visible on phones */
+  padding: 20px 28px;
+  border-radius: var(--radius);
+  transition: var(--transition-fast);
 }
+.empty-hint:hover { background: rgba(31,29,26,.04); }
+.empty-hint:active { transform: translate(-50%,-50%) scale(.98); }
 .empty-hint .icon {
   font-size: 72px;
   margin-bottom: 16px;
@@ -1015,13 +1023,15 @@ body::after {
     border-left: 0;
     border-right: 0;
   }
+  /* Canvas first on phones — otherwise the pattern is buried below a
+     screenful of controls and users can't see what they just made */
   .canvas-area {
-    min-height: 62vh;
-    order: 2;
+    min-height: 52vh;
+    order: 1;
     border-top: 3px solid var(--stroke);
     border-bottom: 3px solid var(--stroke);
   }
-  .sidebar-left { order: 1; }
+  .sidebar-left { order: 2; }
   .sidebar-right {
     order: 3;
     min-height: 360px;
@@ -1047,6 +1057,43 @@ body::after {
     min-width: 100%;
     order: 3;
   }
+}
+
+/* ── Touch devices: bigger hit targets, readable text ── */
+@media (hover: none) and (pointer: coarse) {
+  .btn {
+    min-height: 40px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  .btn-icon { width: 40px; height: 40px; }
+  .edit-toolbar { padding: 8px 12px; gap: 6px; }
+  .edit-toolbar .etool { width: 44px; height: 44px; }
+  .edit-toolbar .etool-color { width: 34px; height: 34px; }
+  .edit-toolbar .etool::after, .edit-toolbar .etool-color::after { display: none; } /* tooltips are useless without hover */
+  .color-filter .chip { padding: 8px 14px; font-size: 12px; }
+  .legend-item { padding: 11px 10px; }
+  .legend-swatch { width: 30px; height: 30px; }
+  .form-group select, .form-group input[type="number"] {
+    min-height: 42px;
+    font-size: 16px; /* iOS zooms the page for anything under 16px */
+  }
+  .legend-search input { min-height: 42px; font-size: 16px; }
+  .range-control input[type="range"] { height: 28px; }
+  .upload-zone { padding: 34px 16px; }
+  .export-modal-inner { width: min(94vw, 420px); }
+  #mpGrid { grid-template-columns: repeat(8, 1fr) !important; gap: 6px !important; }
+  .step-bar { padding: 10px 12px; gap: 8px; }
+  .step-highlight-info { font-size: 13px; }
+}
+
+/* Extra-compact phones */
+@media (max-width: 560px) {
+  .toolbar h1 { font-size: 13px; margin-right: 8px; }
+  .toolbar { gap: 6px; }
+  .step-bar.visible { gap: 6px; padding: 8px; }
+  .step-highlight-info { min-width: 0; flex: 1 1 100%; order: 4; }
+  .material-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

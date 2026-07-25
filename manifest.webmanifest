@@ -1,0 +1,18 @@
+{
+  "name": "BeadPop 拼豆工作台",
+  "short_name": "拼豆工作台",
+  "description": "把图片转成拼豆图纸：多品牌真实色号、实时预览、分板打印、拼装进度伴侣。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F2EA",
+  "theme_color": "#F5F2EA",
+  "lang": "zh-CN",
+  "categories": ["utilities", "graphics", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
