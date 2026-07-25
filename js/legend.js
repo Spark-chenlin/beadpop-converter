@@ -60,6 +60,12 @@ export function updateLegend() {
     item.addEventListener('click', () => {
       const code = item.dataset.code;
       const color = PALETTE_BY_CODE.get(code);
+      // Guide and edit modes are mutually exclusive — entering edit while
+      // stepping left both active with conflicting highlight/brush semantics
+      if (state.stepMode) {
+        showToast('引导模式中：退出引导后可编辑');
+        return;
+      }
       if (!state.editing) toggleEditMode();
       state.editTool = 'pencil';
       setEditColor(color);

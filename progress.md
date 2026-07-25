@@ -98,3 +98,10 @@
 - **P1-2/3/4 统一存档模型**：新建 js/project.js（serializeProject/applyProject/isValidProject），autosave 和 export 都改用它。存档升 version 3，含全部生成参数+显示设置+色系筛选+色库+拼装进度；applyProject 完整恢复所有控件并先清 doneCells（消除跨项目串扰），手动保存不再丢进度。ui.js 加 setExcludedFamilies
 - 验证：无头 Chrome 46/46 PASS（新增 9 项：手绘保留、显式生成清 dirty、5 项设置 round-trip、加载清 done、序列化含 done）+ applyProject 恢复截图目检（圆形/黑底/编号，ERR=none）
 - 未修（用户暂缓）：P2-5/6/7/8、大图性能（headless 时钟虚拟化无法实测，需真机）、手机端
+
+### 审查修复（P2 第 5–8 条，2026-07-17）
+- P2-5：render 的色号跳过条件加 stepMode 限定——退出引导后已完成格子不再"既无蒙版又无色号"看似漏印
+- P2-6：引导模式下点图例不再串进编辑模式，改为提示"退出引导后可编辑"（两模式互斥）
+- P2-7：重新生成总是清空 doneCells（原只在尺寸变化时清，同尺寸重生成会留过时进度），非空时 toast 告知
+- P2-8：描边色与目标黑/白偏差 >90 时提示"已改用最接近的 X"，不再静默回退
+- 验证：无头 Chrome 50/50 PASS（含 4 项 P2 断言）

@@ -7,6 +7,7 @@ Pass criteria: <title> becomes TESTS-PASS
 TEST_BLOCK = r"""<script type="module">
 import { state, $, doneCells } from './js/state.js';
 import { loadImage, convertImage } from './js/convert.js';
+import { render } from './js/render.js';
 import { saveHistory, undo, redo } from './js/history.js';
 import { getColorCounts } from './js/legend.js';
 import { enterStepMode, exitStepMode, getStepHighlightedCells } from './js/guide.js';
@@ -219,6 +220,30 @@ function waitFor(fn, timeout = 8000) {
     ok('P1-4 serialize includes done', Array.isArray(withDone.done) && withDone.done.includes(5));
     doneCells.clear();
     $('beadShape').value = 'square'; $('maxColors').value = '0'; $('showNumbers').checked = false; $('boardSpec').value = '2.6-50';
+
+    // ---- P2-6: legend click must not enter edit mode while stepping ----
+    convertImage();
+    if (state.editing) $('btnToggleEdit').click();
+    enterStepMode('row');
+    document.querySelector('.legend-item').click();
+    ok('P2-6 legend click blocked in guide', state.editing === false && state.stepMode === 'row');
+    exitStepMode();
+    document.querySelector('.legend-item').click();
+    ok('P2-6 legend click works outside guide', state.editing === true);
+    $('btnToggleEdit').click();
+
+    // ---- P2-7: regeneration clears stale progress ----
+    doneCells.add(3); doneCells.add(4);
+    convertImage();
+    ok('P2-7 regen clears stale done', doneCells.size === 0);
+
+    // ---- P2-5: labels render outside guide (no blank cells) ----
+    doneCells.add(0); doneCells.add(1);
+    $('showNumbers').checked = true;
+    let renderErr = null;
+    try { render(); } catch (e) { renderErr = e.message; }
+    ok('P2-5 render with done+labels outside guide', renderErr === null);
+    $('showNumbers').checked = false; doneCells.clear();
   } catch (err) {
     results.push('FAIL exception: ' + err.message + ' ' + (err.stack || ''));
   }

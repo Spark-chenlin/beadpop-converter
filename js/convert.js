@@ -246,7 +246,12 @@ export function convertImage() {
   if (outlineMode !== 'none') applyOutline(grid, gridW, gridH, outlineMode);
 
   const dimsChanged = !state.grid || state.grid.length !== gridH || state.grid[0].length !== gridW;
-  if (dimsChanged) doneCells.clear(); // 尺寸变了，拼装进度失效；参数微调则保留
+  // Regeneration replaces every cell, so previous progress no longer maps to
+  // what's on screen — always clear it, but tell the user when it wasn't empty.
+  if (doneCells.size) {
+    doneCells.clear();
+    showToast('图案已重新生成，拼装进度已清空');
+  }
   state.grid = grid;
   resetHistory(); // regeneration starts a fresh edit history
   saveHistory();
@@ -350,8 +355,13 @@ function removeBackground(data, w, h, tolerance) {
 
 // 描边：空格子若与珠子相邻，填充描边色（外描边，不覆盖图案本体）
 function applyOutline(grid, w, h, mode) {
-  const bead = mode === 'light' ? findNearestColor(255, 255, 255) : findNearestColor(20, 20, 20);
+  const target = mode === 'light' ? [255, 255, 255] : [20, 20, 20];
+  const bead = findNearestColor(target[0], target[1], target[2]);
   if (!bead) return;
+  // The palette may have no true black/white (color-family filter or 我的色库),
+  // in which case matching silently falls back to something else — say so.
+  const dist = Math.hypot(bead.rgb[0] - target[0], bead.rgb[1] - target[1], bead.rgb[2] - target[2]);
+  if (dist > 90) showToast(`描边色不可用，已改用最接近的 ${bead.name}`);
   const edges = [];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {

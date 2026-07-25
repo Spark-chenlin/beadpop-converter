@@ -112,7 +112,9 @@ export function render() {
         if (!bead) continue;
         const isHighlighted = !stepHighlight || stepHighlight.has(`${x},${y}`);
         if (stepHighlight && !isHighlighted) continue;
-        if (doneCells.has(y * gridW + x)) continue;
+        // Skip labels only where the done overlay actually covers them
+        // (overlay is guide-mode only — otherwise cells would look blank)
+        if (stepHighlight && doneCells.has(y * gridW + x)) continue;
 
         const cx = x + 0.5, cy = y + 0.5;
         // Contrast text color
